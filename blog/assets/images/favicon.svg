@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The blog's tree in miniature: a folder stop, a branch, and a written post.
+       Drawn on a dark tile so it reads on both light and dark tab bars. -->
+  <rect width="32" height="32" rx="7" fill="#0b0b0c"/>
+  <path d="M10.5 10v6.5c0 3.6 2.4 6 6 6H19" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="10.5" cy="10" r="4.2" fill="#fff"/>
+  <circle cx="22.5" cy="22.5" r="3.9" fill="#5c7cff"/>
+</svg>

@@ -1,43 +1,52 @@
 ---
 layout: default
 ---
-{% assign folder_names = "Cosmology|Machine Learning|Generative Model|Python" | split: "|" %}
 <section class="hero" aria-labelledby="blog-title">
   <div class="shell hero-inner">
     <div class="hero-statement">
       <h1 id="blog-title">{{ page.hero_title | default: site.title }}</h1>
       {% if page.intro %}<p>{{ page.intro }}</p>{% endif %}
     </div>
+    <section class="about" aria-label="글쓴이">
+      <img src="{{ '/blog/assets/images/memes/thinking-again.jpeg' | relative_url }}" alt="'난 종종 생각해… 그리고 다시 까묵어'라고 적힌 고양이 짤" width="431" height="464">
+      <p>우주론과 머신러닝을 공부합니다. 까묵기 싫어서 적어 둡니다.</p>
+    </section>
   </div>
 </section>
 
+{% assign written_total = 0 %}
+{% assign planned_total = 0 %}
+{% for post in site.posts %}{% if post.planned %}{% assign planned_total = planned_total | plus: 1 %}{% else %}{% assign written_total = written_total | plus: 1 %}{% endif %}{% endfor %}
 <div class="shell home">
   <section class="home-main" aria-labelledby="posts-title">
-    <h2 class="section-title" id="posts-title">{{ page.heading | default: "최근 글" }}</h2>
+    <div class="section-head">
+      <h2 class="section-title" id="posts-title">{{ page.heading | default: "최근 글" }}</h2>
+    </div>
     {% if site.posts.size > 0 %}
       <div class="row legend" aria-hidden="true"><span>날짜</span><span>제목</span><span>폴더</span><span></span></div>
       {% assign shown = 0 %}
       {% for post in site.posts %}
         {% if post.planned %}{% continue %}{% endif %}
         <article class="row entry{% if shown == 0 %} entry-lead{% endif %}">
-          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
+          <p class="entry-when"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time><span class="ago" data-ago="{{ post.date | date: '%Y-%m-%d' }}"></span></p>
           <div class="entry-body">
             <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
             {% if post.description %}<p class="entry-desc">{{ post.description }}</p>{% endif %}
             {% if shown == 0 %}
-              <p class="entry-excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncate: 200 }} <a href="{{ post.url | relative_url }}">계속 읽기</a></p>
+              <p class="entry-excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncate: 130 }} <a href="{{ post.url | relative_url }}">계속 읽기</a></p>
               {% assign parts = post.content | split: '<h2' %}
               {% if parts.size > 3 %}
                 <div class="outline">
                   <p class="outline-label">이 글에 들어 있는 것</p>
                   <ol>
-                    {% for part in parts offset: 1 %}
+                    {% for part in parts offset: 1 limit: 6 %}
                       {% assign head = part | split: '</h2>' | first %}
                       {% assign anchor = "" %}
                       {% if head contains 'id="' %}{% assign anchor = head | split: 'id="' | last | split: '"' | first %}{% endif %}
                       <li><a href="{{ post.url | relative_url }}{% if anchor != '' %}#{{ anchor }}{% endif %}"><span>{{ '<h2' | append: head | strip_html | strip }}</span></a></li>
                     {% endfor %}
                   </ol>
+                  {% if parts.size > 7 %}<p class="outline-more"><a href="{{ post.url | relative_url }}">외 {{ parts.size | minus: 7 }}개 더 보기</a></p>{% endif %}
                 </div>
               {% endif %}
             {% endif %}
@@ -50,20 +59,22 @@ layout: default
     {% else %}
       <p class="empty">아직 쓴 글이 없어요.</p>
     {% endif %}
-
-    <section class="tree-section" aria-labelledby="tree-title">
-      <h2 class="section-title" id="tree-title">전체 글</h2>
-      {% include post_tree.html %}
-    </section>
   </section>
 
   <aside class="home-side">
-    <section class="side-block about" aria-label="글쓴이">
-      <img src="{{ '/blog/assets/images/memes/thinking-again.jpeg' | relative_url }}" alt="'난 종종 생각해… 그리고 다시 까묵어'라고 적힌 고양이 짤" width="431" height="464">
-      <div>
-        <h2>Minje Park</h2>
-        <p>우주론과 머신러닝을 공부합니다. 까묵기 싫어서 적어 둡니다.</p>
+    <section class="tree-section" aria-labelledby="tree-title">
+      <div class="section-head">
+        <h2 class="section-title" id="tree-title">전체 글</h2>
+        <label class="tree-find">
+          <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true"><circle cx="6" cy="6" r="4.1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M9.2 9.2l3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <span class="sr-only">전체 글에서 찾기</span>
+          <input id="tree-find" type="search" placeholder="글 찾기" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          <span class="find-count" aria-live="polite"></span>
+          <kbd aria-hidden="true">/</kbd>
+        </label>
       </div>
+      <p class="legend tree-key"><span>폴더 · 글</span><span><i class="key-dot"></i>쓴 글<b>{{ written_total }}</b><i class="key-dot is-planned"></i>예정<b>{{ planned_total }}</b></span></p>
+      {% include post_tree.html %}
     </section>
 
     <section class="side-block" aria-labelledby="plans-title">
@@ -72,21 +83,67 @@ layout: default
       <ul class="side-list">
         <li><span>논문 리뷰</span><span class="note">예정</span></li>
         <li><span>학습 코스 정리</span><span class="note">예정</span></li>
-        <li><span>연구 노트, 코드 노트</span><span class="note is-now">쓰는 중</span></li>
+        <li><span>연구 노트, 코드 노트</span><span class="note is-now"><i class="live"></i>쓰는 중</span></li>
       </ul>
     </section>
-
-    <nav class="side-block" aria-labelledby="folders-title">
-      <h2 id="folders-title">폴더</h2>
-      <p class="side-legend" aria-hidden="true"><span>이름</span><span>글</span></p>
-      <ul class="side-list">
-        {% for folder in folder_names %}
-          {% assign folder_posts = site.categories[folder] %}
-          {% assign written = 0 %}
-          {% for post in folder_posts %}{% unless post.planned %}{% assign written = written | plus: 1 %}{% endunless %}{% endfor %}
-          <li{% if written == 0 %} class="is-empty"{% endif %}><a href="{{ '/blog/categories/' | relative_url }}#{{ folder | slugify }}"><span>{{ folder }}</span><span class="note">{{ written }}</span></a></li>
-        {% endfor %}
-      </ul>
-    </nav>
   </aside>
 </div>
+
+<script>
+  (function () {
+    // Pointing at a post in the list marks the same post in the tree, and back.
+    var links = Array.prototype.slice.call(document.querySelectorAll(".entry h3 a, .tree a.tree-name"));
+    links.forEach(function (link) {
+      var same = links.filter(function (other) { return other !== link && other.pathname === link.pathname; });
+      if (!same.length) return;
+      ["mouseenter", "focus"].forEach(function (type) {
+        link.addEventListener(type, function () { same.forEach(function (other) { other.classList.add("is-same"); }); });
+      });
+      ["mouseleave", "blur"].forEach(function (type) {
+        link.addEventListener(type, function () { same.forEach(function (other) { other.classList.remove("is-same"); }); });
+      });
+    });
+
+    // Finding a post: "/" jumps to the field, typing quiets everything that
+    // does not match, Enter opens the first match, Escape clears.
+    var field = document.getElementById("tree-find");
+    var tree = document.querySelector(".tree");
+    var count = document.querySelector(".find-count");
+    if (!field || !tree) return;
+    var folders = Array.prototype.slice.call(tree.children);
+    function plain(text) { return text.toLowerCase().replace(/\s+/g, " ").trim(); }
+    function find() {
+      var query = plain(field.value);
+      var hits = 0;
+      tree.classList.toggle("is-finding", query !== "");
+      folders.forEach(function (folder) {
+        var whole = query !== "" && plain(folder.querySelector("summary .tree-name").textContent).indexOf(query) !== -1;
+        var any = false;
+        Array.prototype.forEach.call(folder.querySelectorAll("ul > li"), function (row) {
+          var hit = query === "" || whole || plain(row.querySelector(".tree-name").textContent).indexOf(query) !== -1;
+          row.classList.toggle("is-miss", !hit);
+          if (hit) { any = true; hits += 1; }
+        });
+        folder.classList.toggle("is-miss", !any);
+        if (query !== "" && any) folder.querySelector("details").open = true;
+      });
+      count.textContent = query === "" ? "" : hits + "개";
+    }
+    field.addEventListener("input", find);
+    field.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") { field.value = ""; find(); field.blur(); }
+      if (event.key === "Enter" && !event.isComposing && plain(field.value) !== "") {
+        var first = tree.querySelector("ul > li:not(.is-miss) > a.tree-name");
+        if (first) window.location.href = first.href;
+      }
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      var where = event.target;
+      if (where && (where.tagName === "INPUT" || where.tagName === "TEXTAREA" || where.isContentEditable)) return;
+      event.preventDefault();
+      field.focus();
+    });
+    find();
+  })();
+</script>

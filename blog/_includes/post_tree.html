@@ -1,7 +1,7 @@
 {% comment %}
-  Every folder as a stop on one line, every post as a branch off it. Posts
-  marked `planned: true` in their front matter show greyed out with a hollow
-  dot and are not linked.
+  Every folder as a stop on one line, every post as a branch off it. Beside a
+  folder: posts written / posts in all. Posts marked `planned: true` in their
+  front matter show greyed out with a hollow dot and are not linked.
 {% endcomment %}
 {% assign tree_folders = "Cosmology|Machine Learning|Generative Model|Python" | split: "|" %}
 <ul class="tree">
@@ -9,10 +9,9 @@
     {% assign folder_posts = site.categories[folder] %}
     {% assign written = 0 %}
     {% for post in folder_posts %}{% unless post.planned %}{% assign written = written | plus: 1 %}{% endunless %}{% endfor %}
-    {% assign planned = folder_posts | size | minus: written %}
     <li id="{{ folder | slugify }}">
       <details open>
-        <summary><span class="tree-name">{{ folder }}</span><span class="tree-meta">{% if written > 0 %}{{ written }}편{% endif %}{% if written > 0 and planned > 0 %} · {% endif %}{% if planned > 0 %}예정 {{ planned }}{% endif %}{% if written == 0 and planned == 0 %}비어 있음{% endif %}</span></summary>
+        <summary><span class="tree-name">{{ folder }}</span><span class="tree-meta" title="쓴 글 {{ written }}편, 모두 {{ folder_posts | size }}편">{{ written }}/{{ folder_posts | size }}</span></summary>
         <ul>
           {% for post in folder_posts %}{% unless post.planned %}
             <li><span class="tree-dot"></span><a class="tree-name" href="{{ post.url | relative_url }}">{{ post.title }}</a><time class="tree-meta" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time></li>
@@ -25,3 +24,31 @@
     </li>
   {% endfor %}
 </ul>
+<script>
+  (function () {
+    // The first time the tree comes on screen in a visit it draws itself from
+    // the top: the line grows, each stop and branch appears in turn. After
+    // that it is simply there, so moving between pages stays quiet. If
+    // anything here fails, the tree stays as it is.
+    var tree = document.currentScript.previousElementSibling;
+    if (!tree || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try {
+      if (sessionStorage.getItem("blog-tree-drawn")) return;
+    } catch (error) {}
+    var rows = tree.querySelectorAll("summary, ul > li");
+    Array.prototype.forEach.call(rows, function (row, index) { row.style.setProperty("--i", index); });
+    function draw() {
+      try { sessionStorage.setItem("blog-tree-drawn", "1"); } catch (error) {}
+      tree.classList.add("is-drawing");
+      setTimeout(function () { tree.classList.remove("is-drawing"); }, rows.length * 38 + 900);
+    }
+    if (tree.getBoundingClientRect().top < window.innerHeight) { draw(); return; }
+    if (!("IntersectionObserver" in window)) return;
+    var seen = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+      seen.disconnect();
+      draw();
+    }, { threshold: 0.05 });
+    seen.observe(tree);
+  })();
+</script>

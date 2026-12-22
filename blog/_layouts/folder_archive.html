@@ -19,13 +19,13 @@ layout: default
 
   <nav class="side-block folder-index" aria-label="폴더 바로 가기">
     <h2>바로 가기</h2>
-    <p class="side-legend" aria-hidden="true"><span>이름</span><span>글</span></p>
+    <p class="side-legend" aria-hidden="true"><span>이름</span><span>쓴 글 / 모두</span></p>
     <ul class="side-list">
       {% for folder in folder_names %}
         {% assign folder_posts = site.categories[folder] %}
         {% assign written = 0 %}
         {% for post in folder_posts %}{% unless post.planned %}{% assign written = written | plus: 1 %}{% endunless %}{% endfor %}
-        <li{% if written == 0 %} class="is-empty"{% endif %}><a href="#{{ folder | slugify }}"><span>{{ folder }}</span><span class="note">{{ written }}</span></a></li>
+        <li{% if written == 0 %} class="is-empty"{% endif %}><a href="#{{ folder | slugify }}"><span>{{ folder }}</span><span class="note num">{{ written }}/{{ folder_posts | size }}</span></a></li>
       {% endfor %}
     </ul>
   </nav>

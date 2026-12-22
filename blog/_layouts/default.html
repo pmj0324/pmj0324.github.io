@@ -16,11 +16,21 @@
     <meta property="og:url" content="{{ canonical_url }}">
     <meta property="og:site_name" content="{{ site.title | escape }}">
     <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="{{ '/blog/assets/images/favicon.svg' | relative_url }}" type="image/svg+xml">
+    <script>
+      // The reader's choice of light or dark, applied before anything is drawn.
+      try {
+        if (localStorage.getItem("blog-theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0b0b0c");
+        }
+      } catch (error) {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap">
-    <link rel="stylesheet" href="{{ '/blog/assets/css/style.css' | relative_url }}?v=84">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..600&family=Instrument+Sans:wght@400..700&display=swap">
+    <link rel="stylesheet" href="{{ '/blog/assets/css/style.css' | relative_url }}?v=102">
   </head>
   <body>
     <a class="skip-link" href="#content">본문으로 건너뛰기</a>
@@ -37,6 +47,9 @@
           <a href="{{ '/documents/cv/Minje_Park_CV.pdf' | relative_url }}">CV</a>
           <details class="more-menu"><summary>More</summary><div><a href="{{ '/calendar.html' | relative_url }}">Calendar</a></div></details>
         </nav>
+        <button class="theme-toggle" type="button" aria-label="어두운 화면으로 바꾸기" aria-pressed="false" title="밝게 / 어둡게">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 2.4a5.6 5.6 0 0 1 0 11.2z" fill="currentColor"/></svg>
+        </button>
       </div>
     </header>
 
@@ -44,7 +57,7 @@
 
     <footer class="site-footer">
       <div class="shell footer-inner">
-        <p>© {{ site.time | date: "%Y" }} Minje Park. 까묵기 전에 적어 둠.</p>
+        <p>© {{ site.time | date: "%Y" }} Minje Park. 까묵기 전에 적어 둠.<span class="built">마지막 업데이트<time datetime="{{ site.time | date_to_xmlschema }}">{{ site.time | date: "%Y.%m.%d" }}</time></span></p>
         <p><a href="{{ '/' | relative_url }}">홈페이지</a><a href="https://github.com/pmj0324">GitHub</a><a href="mailto:pmj0324@snu.ac.kr">Email</a></p>
       </div>
     </footer>
@@ -52,13 +65,72 @@
     <script>
       (function () {
         var menu = document.querySelector(".more-menu");
-        if (!menu) return;
-        document.addEventListener("click", function (event) {
-          if (menu.open && !menu.contains(event.target)) menu.open = false;
+        if (menu) {
+          document.addEventListener("click", function (event) {
+            if (menu.open && !menu.contains(event.target)) menu.open = false;
+          });
+          document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") menu.open = false;
+          });
+        }
+
+        // How long ago each post was written, counted in days.
+        Array.prototype.forEach.call(document.querySelectorAll("[data-ago]"), function (mark) {
+          var then = new Date(mark.getAttribute("data-ago") + "T00:00:00+09:00");
+          var days = Math.floor((Date.now() - then.getTime()) / 864e5);
+          if (isNaN(days) || days < 0) return;
+          if (days < 2) { mark.textContent = days === 0 ? "오늘" : "어제"; return; }
+          var number = document.createElement("b");
+          number.textContent = days < 1000 ? days : Math.floor(days / 365);
+          mark.textContent = "";
+          mark.appendChild(number);
+          mark.appendChild(document.createTextNode(days < 1000 ? "일 전" : "년 전"));
         });
-        document.addEventListener("keydown", function (event) {
-          if (event.key === "Escape") menu.open = false;
-        });
+
+        // Light or dark. The new colours open out from the button as a circle
+        // where the browser can do that, and cross-fade where it cannot.
+        var root = document.documentElement;
+        var toggle = document.querySelector(".theme-toggle");
+        var themeColor = document.querySelector('meta[name="theme-color"]');
+        function isDark() { return root.getAttribute("data-theme") === "dark"; }
+        function label() {
+          toggle.setAttribute("aria-pressed", isDark() ? "true" : "false");
+          toggle.setAttribute("aria-label", isDark() ? "밝은 화면으로 바꾸기" : "어두운 화면으로 바꾸기");
+        }
+        function swap() {
+          var dark = !isDark();
+          if (dark) root.setAttribute("data-theme", "dark");
+          else root.removeAttribute("data-theme");
+          themeColor.setAttribute("content", dark ? "#0b0b0c" : "#ffffff");
+          try { localStorage.setItem("blog-theme", dark ? "dark" : "light"); } catch (error) {}
+          label();
+        }
+        if (toggle) {
+          label();
+          toggle.addEventListener("click", function () {
+            var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            if (still) { swap(); return; }
+            if (!document.startViewTransition) {
+              root.classList.add("theme-fading");
+              swap();
+              setTimeout(function () { root.classList.remove("theme-fading"); }, 320);
+              return;
+            }
+            var box = toggle.getBoundingClientRect();
+            var x = box.left + box.width / 2;
+            var y = box.top + box.height / 2;
+            var reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+            root.classList.add("theme-opening");
+            var change = document.startViewTransition(swap);
+            change.ready.then(function () {
+              root.animate(
+                { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + reach + "px at " + x + "px " + y + "px)"] },
+                { duration: 520, easing: "cubic-bezier(.4, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" }
+              );
+            }).catch(function () {});
+            change.finished.then(function () { root.classList.remove("theme-opening"); }, function () { root.classList.remove("theme-opening"); });
+          });
+        }
       })();
     </script>
   </body>
