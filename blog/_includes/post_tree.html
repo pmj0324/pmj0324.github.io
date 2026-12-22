@@ -1,0 +1,29 @@
+{% comment %}
+  Every folder as a branch, every post as a twig. Posts marked `planned: true`
+  in their front matter show greyed out and are not linked.
+{% endcomment %}
+{% assign tree_folders = "Cosmology|Machine Learning|Generative Model|Python" | split: "|" %}
+<div class="legend tree-legend" aria-hidden="true"><span>폴더 / 글</span><span>쓴 날</span></div>
+<ul class="tree">
+  {% for folder in tree_folders %}
+    {% assign folder_posts = site.categories[folder] %}
+    {% assign written = 0 %}
+    {% for post in folder_posts %}{% unless post.planned %}{% assign written = written | plus: 1 %}{% endunless %}{% endfor %}
+    <li id="{{ folder | slugify }}">
+      <details open>
+        <summary><span class="tree-name">{{ folder }}</span><span class="tree-fill"></span><span class="tree-meta">{{ written }} / {{ folder_posts | size }}</span></summary>
+        <ul>
+          {% for post in folder_posts %}{% unless post.planned %}
+            <li><a class="tree-name" href="{{ post.url | relative_url }}">{{ post.title }}</a><span class="tree-fill"></span><time class="tree-meta" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time></li>
+          {% endunless %}{% endfor %}
+          {% for post in folder_posts %}{% if post.planned %}
+            <li class="is-planned"><span class="tree-name">{{ post.title }}</span><span class="tree-fill"></span><span class="tree-meta">예정</span></li>
+          {% endif %}{% endfor %}
+          {% if folder_posts == nil or folder_posts.size == 0 %}
+            <li class="is-planned"><span class="tree-name">아직 비어 있어요</span></li>
+          {% endif %}
+        </ul>
+      </details>
+    </li>
+  {% endfor %}
+</ul>

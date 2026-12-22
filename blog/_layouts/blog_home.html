@@ -1,58 +1,92 @@
 ---
 layout: default
 ---
-<section class="blog-hero" aria-labelledby="blog-title">
-  <h1 id="blog-title">{{ page.hero_title | default: "Personal Blog" }}</h1>
-  {% if page.intro %}<p>{{ page.intro }}</p>{% endif %}
-</section>
-
-<section class="blog-sections" aria-labelledby="sections-title">
-  <header class="page-heading section-heading">
-    <h2 id="sections-title">이 블로그에서 다룰 내용</h2>
-  </header>
-  <div class="topic-grid">
-    <article class="topic-card">
-      <span class="topic-icon" aria-hidden="true">📄</span>
-      <h3>논문 리뷰</h3>
-      <p>읽은 논문의 핵심 아이디어와 배경, 다시 살펴볼 질문을 정리합니다.</p>
-      <span class="topic-status">글 준비 중</span>
-    </article>
-    <article class="topic-card">
-      <span class="topic-icon" aria-hidden="true">🧭</span>
-      <h3>학습 코스</h3>
-      <p>주제별 학습 순서와 참고 자료, 직접 공부하며 얻은 설명을 모읍니다.</p>
-      <span class="topic-status">코스 준비 중</span>
-    </article>
-    <article class="topic-card">
-      <span class="topic-icon" aria-hidden="true">⌨️</span>
-      <h3>연구와 코드 노트</h3>
-      <p>연구 과정의 계산, 구현 방법과 다시 사용하고 싶은 코드 조각을 기록합니다.</p>
-      <span class="topic-status">노트 준비 중</span>
-    </article>
+{% assign folder_names = "Cosmology|Machine Learning|Generative Model|Python" | split: "|" %}
+<section class="hero" aria-labelledby="blog-title">
+  <div class="shell hero-inner">
+    <div class="hero-statement">
+      <h1 id="blog-title">{{ page.hero_title | default: site.title }}</h1>
+      {% if page.intro %}<p>{{ page.intro }}</p>{% endif %}
+    </div>
   </div>
 </section>
 
-<header class="page-heading recent-heading" id="recent-posts">
-  <h2>{{ page.heading | default: "Recent posts" }}</h2>
-</header>
-
-<section class="post-list" aria-label="블로그 글">
-  {% if site.posts.size > 0 %}
-    {% for post in site.posts %}
-      <article class="post-row">
-        <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
-        <p class="post-date"><span aria-hidden="true">▣</span> <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y년 %m월 %d일" }}</time></p>
-        {% if post.description %}<p class="post-excerpt">{{ post.description }}</p>{% endif %}
-        {% if post.categories.size > 0 %}
-          <div class="post-tags"><span class="tag-caption">📁 폴더:</span>
-            <ul class="tag-list" aria-label="폴더">
-              {% for category in post.categories %}<li>{{ category }}</li>{% endfor %}
-            </ul>
+<div class="shell home">
+  <section class="home-main" aria-labelledby="posts-title">
+    <h2 class="section-title" id="posts-title">{{ page.heading | default: "최근 글" }}</h2>
+    {% if site.posts.size > 0 %}
+      <div class="row legend" aria-hidden="true"><span>날짜</span><span>제목</span><span>폴더</span><span></span></div>
+      {% assign shown = 0 %}
+      {% for post in site.posts %}
+        {% if post.planned %}{% continue %}{% endif %}
+        <article class="row entry{% if shown == 0 %} entry-lead{% endif %}">
+          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
+          <div class="entry-body">
+            <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+            {% if post.description %}<p class="entry-desc">{{ post.description }}</p>{% endif %}
+            {% if shown == 0 %}
+              <p class="entry-excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncate: 200 }} <a href="{{ post.url | relative_url }}">계속 읽기</a></p>
+              {% assign parts = post.content | split: '<h2' %}
+              {% if parts.size > 3 %}
+                <div class="outline">
+                  <p class="outline-label">이 글에 들어 있는 것</p>
+                  <ol>
+                    {% for part in parts offset: 1 %}
+                      {% assign head = part | split: '</h2>' | first %}
+                      {% assign anchor = "" %}
+                      {% if head contains 'id="' %}{% assign anchor = head | split: 'id="' | last | split: '"' | first %}{% endif %}
+                      <li><a href="{{ post.url | relative_url }}{% if anchor != '' %}#{{ anchor }}{% endif %}"><span>{{ '<h2' | append: head | strip_html | strip }}</span></a></li>
+                    {% endfor %}
+                  </ol>
+                </div>
+              {% endif %}
+            {% endif %}
           </div>
-        {% endif %}
-      </article>
-    {% endfor %}
-  {% else %}
-    <p class="empty-state">아직 작성된 글이 없습니다.</p>
-  {% endif %}
-</section>
+          <p class="entry-tags">{% for category in post.categories %}<a class="tag" href="{{ '/blog/categories/' | relative_url }}#{{ category | slugify }}">{{ category }}</a>{% endfor %}</p>
+          <a class="entry-arrow" href="{{ post.url | relative_url }}" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 9.5l7-7M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a>
+        </article>
+        {% assign shown = shown | plus: 1 %}
+      {% endfor %}
+    {% else %}
+      <p class="empty">아직 쓴 글이 없어요.</p>
+    {% endif %}
+
+    <section class="tree-section" aria-labelledby="tree-title">
+      <h2 class="section-title" id="tree-title">전체 글</h2>
+      {% include post_tree.html %}
+    </section>
+  </section>
+
+  <aside class="home-side">
+    <section class="side-block about" aria-label="글쓴이">
+      <img src="{{ '/blog/assets/images/memes/thinking-again.jpeg' | relative_url }}" alt="'난 종종 생각해… 그리고 다시 까묵어'라고 적힌 고양이 짤" width="431" height="464">
+      <div>
+        <h2>Minje Park</h2>
+        <p>우주론과 머신러닝을 공부합니다. 까묵기 싫어서 적어 둡니다.</p>
+      </div>
+    </section>
+
+    <section class="side-block" aria-labelledby="plans-title">
+      <h2 id="plans-title">앞으로 쓸 것</h2>
+      <p class="side-legend" aria-hidden="true"><span>주제</span><span>상태</span></p>
+      <ul class="side-list">
+        <li><span>논문 리뷰</span><span class="note">예정</span></li>
+        <li><span>학습 코스 정리</span><span class="note">예정</span></li>
+        <li><span>연구 노트, 코드 노트</span><span class="note is-now">쓰는 중</span></li>
+      </ul>
+    </section>
+
+    <nav class="side-block" aria-labelledby="folders-title">
+      <h2 id="folders-title">폴더</h2>
+      <p class="side-legend" aria-hidden="true"><span>이름</span><span>글</span></p>
+      <ul class="side-list">
+        {% for folder in folder_names %}
+          {% assign folder_posts = site.categories[folder] %}
+          {% assign written = 0 %}
+          {% for post in folder_posts %}{% unless post.planned %}{% assign written = written | plus: 1 %}{% endunless %}{% endfor %}
+          <li{% if written == 0 %} class="is-empty"{% endif %}><a href="{{ '/blog/categories/' | relative_url }}#{{ folder | slugify }}"><span>{{ folder }}</span><span class="note">{{ written }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </aside>
+</div>

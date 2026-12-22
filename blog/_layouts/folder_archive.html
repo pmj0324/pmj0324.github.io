@@ -1,28 +1,32 @@
 ---
 layout: default
 ---
-<header class="page-heading">
-  <h1>🗂️ 폴더</h1>
-</header>
-
 {% assign folder_names = "Cosmology|Machine Learning|Generative Model|Python" | split: "|" %}
-<div class="folder-archive">
-  {% for folder in folder_names %}
-    {% assign folder_posts = site.categories[folder] %}
-    <section class="folder-section" id="{{ folder | slugify }}">
-      <h2>📁 {{ folder }}</h2>
-      {% if folder_posts.size > 0 %}
-        <ul>
-          {% for post in folder_posts %}
-            <li>
-              <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
-              <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-            </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <p>아직 글이 없습니다.</p>
-      {% endif %}
-    </section>
-  {% endfor %}
+<section class="page-head" aria-labelledby="folders-title">
+  <div class="shell page-head-grid">
+    <div>
+      <p class="crumbs"><a href="{{ '/blog/' | relative_url }}">{{ site.title }}</a></p>
+      <h1 id="folders-title">폴더</h1>
+      <p class="page-lead">주제별로 모아 둔 글입니다. 회색은 아직 쓰지 않은 글이에요.</p>
+    </div>
+  </div>
+</section>
+
+<div class="shell folder-archive">
+  <div class="folder-list">
+    {% include post_tree.html %}
+  </div>
+
+  <nav class="side-block folder-index" aria-label="폴더 바로 가기">
+    <h2>바로 가기</h2>
+    <p class="side-legend" aria-hidden="true"><span>이름</span><span>글</span></p>
+    <ul class="side-list">
+      {% for folder in folder_names %}
+        {% assign folder_posts = site.categories[folder] %}
+        {% assign written = 0 %}
+        {% for post in folder_posts %}{% unless post.planned %}{% assign written = written | plus: 1 %}{% endunless %}{% endfor %}
+        <li{% if written == 0 %} class="is-empty"{% endif %}><a href="#{{ folder | slugify }}"><span>{{ folder }}</span><span class="note">{{ written }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </nav>
 </div>

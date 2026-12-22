@@ -84,6 +84,23 @@ categories:
 
 어떤 폴더에도 넣지 않으려면 `categories` 부분을 생략해도 됩니다.
 
+### 아직 안 쓴 글 걸어 두기
+
+제목만 먼저 정해 두고 싶으면 글 정보에 `planned: true`를 넣습니다.
+
+```yaml
+---
+title: "Flow Matching 기초"
+categories:
+  - Generative Model
+planned: true
+---
+```
+
+이런 글은 블로그의 "전체 글" 트리에 회색으로 "예정"이라고만 표시되고,
+"최근 글"이나 폴더의 글 개수에는 들어가지 않습니다. 글을 다 쓰면
+`planned: true` 줄을 지우고, 파일 이름의 날짜를 실제로 쓴 날로 바꿉니다.
+
 ## 4. Markdown 문법
 
 ````markdown

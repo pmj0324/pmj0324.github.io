@@ -1,27 +1,131 @@
 ---
 layout: default
 ---
+<div class="progress" aria-hidden="true"><span></span></div>
 <article class="post">
-  {% assign blog_home_url = "/blog/" %}
-  <header class="post-header">
-    <a class="back-link" href="{{ blog_home_url | relative_url }}">← 모든 글</a>
-    <h1>{{ page.title }}</h1>
-    <p class="post-date"><span aria-hidden="true">▣</span> <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y년 %m월 %d일" }}</time></p>
-    {% if page.description %}<p class="post-deck">{{ page.description }}</p>{% endif %}
-    {% if page.categories.size > 0 %}
-      <div class="post-tags"><span class="tag-caption">📁 폴더:</span>
-        <ul class="tag-list" aria-label="폴더">
-          {% for category in page.categories %}<li>{{ category }}</li>{% endfor %}
-        </ul>
+  <header class="page-head">
+    <div class="shell page-head-grid">
+      <div>
+        <p class="crumbs"><a href="{{ '/blog/' | relative_url }}">{{ site.title }}</a>{% for category in page.categories %}<span aria-hidden="true">/</span><a href="{{ '/blog/categories/' | relative_url }}#{{ category | slugify }}">{{ category }}</a>{% endfor %}</p>
+        <h1>{{ page.title }}</h1>
+        {% if page.description %}<p class="page-lead">{{ page.description }}</p>{% endif %}
       </div>
-    {% endif %}
+      <dl class="facts">
+        <div><dt>날짜</dt><dd><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y.%m.%d" }}</time></dd></div>
+        {% if page.categories.size > 0 %}<div><dt>폴더</dt><dd>{% for category in page.categories %}<a href="{{ '/blog/categories/' | relative_url }}#{{ category | slugify }}">{{ category }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}</dd></div>{% endif %}
+      </dl>
+    </div>
   </header>
 
-  <div class="post-body">
-    {{ content }}
+  <div class="shell post-layout">
+    <div class="post-body">
+      {% if page.planned %}<p class="planned-note">아직 쓰지 않은 글이에요. 제목만 먼저 걸어 두었어요.</p>{% endif %}
+      {{ content }}
+    </div>
+    <aside class="toc" aria-label="목차" hidden>
+      <p class="toc-label">이 글의 순서</p>
+      <ol></ol>
+    </aside>
   </div>
 
-  <footer class="post-footer">
-    <a href="{{ blog_home_url | relative_url }}">모든 글로 돌아가기</a>
+  <footer class="shell post-end">
+    <div class="post-end-main">
+      <div class="author">
+        <span><img src="{{ '/blog/assets/images/memes/thinking-again.jpeg' | relative_url }}" alt="" width="431" height="464" loading="lazy"></span>
+        <p><strong>Minje Park</strong>우주론과 머신러닝을 공부합니다. 까묵기 싫어서 적어 둡니다.</p>
+      </div>
+      <nav class="pager" aria-label="이전 글과 다음 글">
+        {% if page.previous and page.previous.planned != true %}
+          <a rel="prev" href="{{ page.previous.url | relative_url }}"><span>이전 글</span>{{ page.previous.title }}</a>
+        {% else %}
+          <a href="{{ '/blog/' | relative_url }}"><span>블로그</span>모든 글 보기</a>
+        {% endif %}
+        {% if page.next and page.next.planned != true %}
+          <a rel="next" href="{{ page.next.url | relative_url }}"><span>다음 글</span>{{ page.next.title }}</a>
+        {% endif %}
+      </nav>
+    </div>
+    <figure class="bye">
+      <img src="{{ '/blog/assets/images/memes/goodbye-cat.jpeg' | relative_url }}" alt="'잘가용'이라고 적힌 고양이 짤" width="387" height="516" loading="lazy">
+    </figure>
   </footer>
 </article>
+
+<script>
+  (function () {
+    // Language name and a copy button on each code block.
+    Array.prototype.forEach.call(document.querySelectorAll(".post-body .highlighter-rouge"), function (block) {
+      var match = block.className.match(/language-([\w+-]+)/);
+      var bar = document.createElement("div");
+      bar.className = "code-bar";
+      var label = document.createElement("span");
+      label.textContent = match && match[1] !== "plaintext" ? match[1] : "text";
+      bar.appendChild(label);
+      var code = block.querySelector("code");
+      if (code && navigator.clipboard) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "복사";
+        button.addEventListener("click", function () {
+          navigator.clipboard.writeText(code.textContent.replace(/\n$/, "")).then(function () {
+            button.textContent = "복사됨";
+            setTimeout(function () { button.textContent = "복사"; }, 1400);
+          });
+        });
+        bar.appendChild(button);
+      }
+      block.insertBefore(bar, block.firstChild);
+    });
+
+    // Reading progress along the top edge.
+    var fill = document.querySelector(".progress span");
+    var body = document.querySelector(".post-body");
+    function progress() {
+      var rect = body.getBoundingClientRect();
+      var total = rect.height - window.innerHeight * 0.6;
+      var done = Math.min(Math.max(-rect.top / total, 0), 1);
+      fill.style.transform = "scaleX(" + done + ")";
+    }
+
+    // Contents from h2/h3, with the current section marked.
+    var toc = document.querySelector(".toc");
+    var headings = Array.prototype.slice.call(body.querySelectorAll("h2, h3"));
+    var links = [];
+    if (headings.length >= 3) {
+      var list = toc.querySelector("ol");
+      headings.forEach(function (heading, index) {
+        if (!heading.id) heading.id = "section-" + (index + 1);
+        var item = document.createElement("li");
+        if (heading.tagName === "H3") item.className = "sub";
+        var link = document.createElement("a");
+        link.href = "#" + heading.id;
+        link.textContent = heading.textContent;
+        item.appendChild(link);
+        list.appendChild(item);
+        links.push(link);
+      });
+      toc.hidden = false;
+    }
+    var current = -1;
+    function spy() {
+      if (!links.length) return;
+      var active = -1;
+      headings.forEach(function (heading, index) {
+        if (heading.getBoundingClientRect().top < 140) active = index;
+      });
+      if (active === current) return;
+      if (current >= 0) links[current].removeAttribute("aria-current");
+      if (active >= 0) {
+        links[active].setAttribute("aria-current", "true");
+        var top = links[active].offsetTop;
+        if (top < toc.scrollTop + 40 || top > toc.scrollTop + toc.clientHeight - 60) toc.scrollTop = top - toc.clientHeight / 2;
+      }
+      current = active;
+    }
+
+    function onScroll() { progress(); spy(); }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    onScroll();
+  })();
+</script>
