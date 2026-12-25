@@ -33,7 +33,7 @@ layout: default
             <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
             {% if post.description %}<p class="entry-desc">{{ post.description }}</p>{% endif %}
             {% if shown == 0 %}
-              <p class="entry-excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncate: 130 }} <a href="{{ post.url | relative_url }}">계속 읽기</a></p>
+              <p class="entry-excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 24 }} <a href="{{ post.url | relative_url }}">계속 읽기</a></p>
               {% assign parts = post.content | split: '<h2' %}
               {% if parts.size > 3 %}
                 <div class="outline">

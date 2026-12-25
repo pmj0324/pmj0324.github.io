@@ -1,0 +1,30 @@
+<div class="lab" id="friedmann-lab">
+  <div class="lab-head">
+    <div class="lab-presets" role="group" aria-label="미리 맞춰 둔 우주">
+      <button type="button" data-set="315,0,685">우리 우주</button>
+      <button type="button" data-set="1000,0,0">물질만</button>
+      <button type="button" data-set="0,1000,0">복사만</button>
+      <button type="button" data-set="0,0,1000">우주 상수만</button>
+      <button type="button" data-set="0,0,0">빈 우주</button>
+      <button type="button" data-set="2000,0,0">닫힌 우주</button>
+    </div>
+    <p class="lab-key"><span><i class="key-line"></i>지금 고른 우주</span><span><i class="key-line is-ref"></i>우리 우주</span></p>
+  </div>
+  <div class="lab-plot" tabindex="0" role="img" aria-label="시간에 따른 우주의 크기 a 그래프">
+    <div class="lab-tip" hidden></div>
+  </div>
+  <p class="lab-axis-note">가로는 오늘부터 잰 시간(년), 세로는 오늘을 1로 둔 우주의 크기</p>
+  <div class="lab-controls">
+    <label class="lab-control"><span class="lab-name">물질 Ω<sub>m</sub></span><output data-out="m">0.315</output><input type="range" min="0" max="2000" step="5" value="315" data-in="m" style="--ours: .1575"></label>
+    <label class="lab-control"><span class="lab-name">복사 Ω<sub>r</sub></span><output data-out="r">0.000</output><input type="range" min="0" max="1000" step="5" value="0" data-in="r" style="--ours: 0"></label>
+    <label class="lab-control"><span class="lab-name">우주 상수 Ω<sub>Λ</sub></span><output data-out="l">0.685</output><input type="range" min="0" max="1500" step="5" value="685" data-in="l" style="--ours: .4567"></label>
+  </div>
+  <dl class="lab-facts">
+    <div><dt>곡률 Ω<sub>k</sub></dt><dd><output class="num" data-out="k">0.000</output><span data-fact="space"></span></dd></div>
+    <div><dt>나이</dt><dd data-fact="age"></dd></div>
+    <div><dt>지금</dt><dd data-fact="now"></dd></div>
+    <div><dt>앞날</dt><dd data-fact="fate"></dd></div>
+  </dl>
+  <noscript><p class="lab-off">이 그래프는 자바스크립트를 켜야 움직인다.</p></noscript>
+</div>
+<script src="{{ '/blog/assets/js/friedmann-lab.js' | relative_url }}?v=4" defer></script>

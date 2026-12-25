@@ -36,14 +36,27 @@ layout: default
       <div class="author">
         <p><strong>Minje Park</strong>우주론과 머신러닝을 공부합니다. 까묵기 싫어서 적어 둡니다.</p>
       </div>
+      {%- comment -%}
+        The post before this one and the post after it, counting only posts
+        that are written: titles that are only planned are stepped over.
+        site.posts runs from the newest to the oldest.
+      {%- endcomment -%}
+      {%- assign older = nil -%}{%- assign newer = nil -%}{%- assign passed = false -%}
+      {%- unless page.planned -%}
+        {%- for post in site.posts -%}
+          {%- if post.planned -%}{%- continue -%}{%- endif -%}
+          {%- if post.url == page.url -%}{%- assign passed = true -%}{%- continue -%}{%- endif -%}
+          {%- if passed -%}{%- assign older = post -%}{%- break -%}{%- else -%}{%- assign newer = post -%}{%- endif -%}
+        {%- endfor -%}
+      {%- endunless %}
       <nav class="pager" aria-label="이전 글과 다음 글">
-        {% if page.previous and page.previous.planned != true %}
-          <a rel="prev" href="{{ page.previous.url | relative_url }}"><span>이전 글</span>{{ page.previous.title }}</a>
+        {% if older %}
+          <a rel="prev" href="{{ older.url | relative_url }}"><span>이전 글</span>{{ older.title }}</a>
         {% else %}
           <a href="{{ '/blog/' | relative_url }}"><span>블로그</span>모든 글 보기</a>
         {% endif %}
-        {% if page.next and page.next.planned != true %}
-          <a rel="next" href="{{ page.next.url | relative_url }}"><span>다음 글</span>{{ page.next.title }}</a>
+        {% if newer %}
+          <a rel="next" href="{{ newer.url | relative_url }}"><span>다음 글</span>{{ newer.title }}</a>
         {% endif %}
       </nav>
     </div>
