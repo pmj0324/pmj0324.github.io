@@ -1,6 +1,6 @@
 ---
-title: "Friedmann equation"
-description: 우주의 구성 요소에 따른 팽창 변화
+title: "Friedmann equation: derivation"
+description: Einstein field equation에서 Friedmann equation까지
 categories:
   - Cosmology
 math: true
@@ -11,7 +11,7 @@ math: true
 얻는다. 문제는 처음 보면 기호가 너무 많다는 것이다. 무엇이 변하는 값이고 무엇이
 상수인지부터 헷갈린다.
 
-이 글에서는 그 식을 그냥 받아들이지 않고 처음부터 끌어내 본다. 출발점은 Einstein field equation이다. 여기에 homogeneous하고 isotropic한 우주의 metric을 넣고 Christoffel symbol과 Ricci tensor를 하나씩 계산하면 Friedmann equation 두 개가 남는다. 그다음 그 식을 풀어서 처음의 그 그래프를 직접 그려 본다.
+이 글에서는 그 식을 그냥 받아들이지 않고 처음부터 끌어내 본다. 출발점은 Einstein field equation이다. 여기에 homogeneous하고 isotropic한 우주의 metric을 넣고 Christoffel symbol과 Ricci tensor를 하나씩 계산하면 Friedmann equation 두 개가 남는다. 그 식을 풀어서 처음의 그 그래프를 직접 그리고 우주의 나이와 거리를 구하는 일은 [application 편]({% post_url 2026-12-26-friedmann-application %})에서 한다.
 
 계산에 쓰는 약속은 다음과 같다.
 
@@ -244,145 +244,9 @@ $$
 
 식 (19), (21), (23)이 모두 독립인 것은 아니다. 식 (19)에 $$a^2$$을 곱해서 시간으로 미분하고 식 (23)으로 $$\dot{\rho}$$를 없애면 식 (21)이 나온다. 그래서 실제로 푸는 것은 식 (19)와 식 (23)이다.
 
-## Equation of state
+## 여기서부터
 
-식 (23)을 풀려면 pressure와 density의 관계가 필요하다. cosmology에서 다루는 component는 대부분 $$p = w \rho c^2$$으로 쓸 수 있다. 이 관계를 equation of state라고 한다. 상수 $$w$$에 대해 식 (23)은 $$d\rho/\rho = -3(1+w)\,da/a$$가 되어 바로 적분된다.
-
-$$
-\rho \propto a^{-3(1+w)}
-\tag{24}
-$$
-
-- **Matter**는 $$w = 0$$이고 $$\rho \propto a^{-3}$$이다. 빛보다 훨씬 느려서 pressure를 무시할 수 있는 ordinary matter와 dark matter이다. 부피가 늘어난 만큼 묽어진다.
-- **Radiation**은 $$w = 1/3$$이고 $$\rho \propto a^{-4}$$이다. 묽어지는 데다 파장까지 $$a$$에 비례해서 늘어난다.
-- **Cosmological constant**는 $$w = -1$$이고 density가 변하지 않는다.
-
-마지막 줄은 식 (1)의 $$\Lambda g_{\mu\nu}$$를 오른쪽으로 넘겨 보면 알 수 있다. 식 (17)과 비교하면 cosmological constant는 다음 density와 pressure를 가진 perfect fluid와 같다.
-
-$$
-\rho_\Lambda = \frac{\Lambda c^2}{8\pi G}, \qquad p_\Lambda = -\rho_\Lambda c^2
-\tag{25}
-$$
-
-이렇게 쓰면 식 (19)와 (21)의 마지막 항이 $$\rho$$ 안으로 들어간다.
-
-## Critical density와 Ω
-
-식 (19)에서 cosmological constant를 density에 넣고 $$k = 0$$으로 두면, expansion rate가 정해질 때 density도 하나로 정해진다. 이것이 **critical density**다.
-
-$$
-\rho_c \equiv \frac{3H^2}{8\pi G}
-\tag{26}
-$$
-
-각 component의 density를 critical density로 나눈 것을 **density parameter**라고 한다. curvature 항도 같은 방식으로 정의한다.
-
-$$
-\Omega_i \equiv \frac{\rho_i}{\rho_c}, \qquad \Omega_\Lambda \equiv \frac{\Lambda c^2}{3H^2}, \qquad \Omega_k \equiv -\frac{k c^2}{a^2 H^2}
-\tag{27}
-$$
-
-식 (19)의 양변을 $$H^2$$으로 나누면 전부 더해서 1이라는 식이 된다. lower index $$r$$과 $$m$$은 radiation과 matter이다.
-
-$$
-\Omega_r + \Omega_m + \Omega_\Lambda + \Omega_k = 1
-\tag{28}
-$$
-
-density가 critical density보다 크면 $$\Omega_k < 0$$, 곧 $$k > 0$$인 closed space이다. 이제 식 (24)로 각 component를 오늘의 값으로 쓴다. 여기서부터 $$\Omega$$는 오늘의 값을 뜻한다.
-
-$$
-H^2 = H_0^2\,E(a)^2, \qquad E(a)^2 = \Omega_r\,a^{-4} + \Omega_m\,a^{-3} + \Omega_k\,a^{-2} + \Omega_\Lambda
-\tag{29}
-$$
-
-논문과 코드에서 실제로 만나는 Friedmann equation은 이 모양이다. 관측에서는 $$a$$ 대신 redshift $$z$$를 쓰고, 둘은 $$1 + z = 1/a$$로 이어진다. 이 관계는 geodesic equation에서 나오고, 유도는 [Christoffel symbol]({% post_url 2026-12-26-christoffel-symbols %}) 글에 있다. 식 (21)도 같은 방법으로 쓸 수 있다. 오늘의 값만 적으면 **deceleration parameter**가 된다.
-
-$$
-q_0 \equiv -\left. \frac{a\,\ddot{a}}{\dot{a}^2} \right\rvert_{t_0} = \Omega_r + \frac{1}{2}\,\Omega_m - \Omega_\Lambda
-\tag{30}
-$$
-
-Planck 위성의 2018년 결과는 $$H_0 = 67.4\ \mathrm{km\,s^{-1}\,Mpc^{-1}}$$, $$\Omega_m = 0.315$$이고 curvature는 오차 안에서 0이다. radiation은 $$\Omega_r \approx 9 \times 10^{-5}$$이므로 $$\Omega_\Lambda \approx 0.685$$다. 이 값을 식 (30)에 넣으면 $$q_0 \approx -0.53$$이다. 지금 우주는 가속 팽창하고 있다. 오늘의 critical density는 $$8.5 \times 10^{-27}\ \mathrm{kg\,m^{-3}}$$으로, 1&nbsp;m³에 수소 원자 다섯 개꼴이다.
-
-## 풀어 보기
-
-식 (29)는 $$a(t)$$에 대한 1st-order ODE이다. 한 component만 있는 flat universe에서는 손으로 풀린다. 식 (24)에서 $$E^2 = a^{-3(1+w)}$$이므로 변수가 분리된다.
-
-$$
-a^{(1+3w)/2}\,da = H_0\,dt
-$$
-
-equation of state가 $$w > -1$$이면 $$a = 0$$인 시각을 $$t = 0$$으로 잡고 적분해서 거듭제곱 꼴을 얻는다.
-
-$$
-a(t) = \left( \frac{t}{t_0} \right)^{\frac{2}{3(1+w)}}, \qquad t_0 = \frac{2}{3(1+w)}\,\frac{1}{H_0}
-\tag{31}
-$$
-
-cosmological constant만 있으면 $$\dot{a} = H_0 a$$가 되어 지수 함수다. component별로 정리하면 다음과 같다.
-
-| component | $$w$$ | $$\rho(a)$$ | $$a(t)$$ | $$H(t)$$ | 나이 $$t_0$$ |
-|---|---|---|---|---|---|
-| radiation | $$1/3$$ | $$a^{-4}$$ | $$t^{1/2}$$ | $$1/(2t)$$ | $$1/(2H_0)$$ |
-| matter | $$0$$ | $$a^{-3}$$ | $$t^{2/3}$$ | $$2/(3t)$$ | $$2/(3H_0)$$ |
-| curvature | $$-1/3$$ | $$a^{-2}$$ | $$t$$ | $$1/t$$ | $$1/H_0$$ |
-| cosmological constant | $$-1$$ | 일정 | $$e^{H_0 t}$$ | $$H_0$$ | 없음 |
-
-셋째 줄은 matter도 radiation도 없이 curvature 항만 남은 empty universe다. 식 (29)에서 curvature 항은 $$w = -1/3$$인 component처럼 행동하고, scale factor는 시간에 비례한다. 마지막 줄의 우주는 아무리 거슬러 올라가도 $$a$$가 0이 되지 않아서 나이를 말할 수 없다.
-
-density가 줄어드는 속도가 다르므로 주인공은 차례로 바뀐다. 식 (29)에서 두 항이 같아지는 때를 찾으면 된다. radiation에서 matter로 넘어간 것은 $$a = \Omega_r/\Omega_m \approx 2.9 \times 10^{-4}$$일 때이고, matter에서 cosmological constant로 넘어간 것은 $$a = (\Omega_m/\Omega_\Lambda)^{1/3} \approx 0.77$$일 때다. 그림 1에서 두 직선이 만나는 곳이다.
-
-{% include friedmann_density.html %}
-
-우주의 역사 대부분에서 한 component가 나머지를 압도하므로, 위의 표는 각 시대의 좋은 근사가 된다. 그렇지 않은 때는 직선이 만나는 곳 근처이고, 지금이 바로 그런 때다.
-
-component가 섞이면 대개 초등 함수로 풀리지 않는다. 예외가 둘 있다. 하나는 matter와 cosmological constant만 있는 flat universe이고, 지금의 우주가 거의 이 경우다.
-
-$$
-a(t) = \left( \frac{\Omega_m}{\Omega_\Lambda} \right)^{1/3} \sinh^{2/3} \left( \frac{3}{2} \sqrt{\Omega_\Lambda}\,H_0 t \right)
-\tag{32}
-$$
-
-시간이 짧을 때는 $$a \propto t^{2/3}$$이고 길 때는 지수 함수가 되어, matter era와 Λ era를 매끄럽게 잇는다. 여기에 $$a = 1$$을 넣으면 우주의 나이가 나온다.
-
-$$
-t_0 = \frac{2}{3 \sqrt{\Omega_\Lambda}}\,\frac{1}{H_0}\,\sinh^{-1} \sqrt{\frac{\Omega_\Lambda}{\Omega_m}} \approx \frac{0.951}{H_0}
-\tag{33}
-$$
-
-Hubble time $$1/H_0$$이 145억 년이므로 약 138억 년이다.
-
-다른 하나는 matter만 있는 closed universe, 곧 $$\Omega_m > 1$$인 경우다. parameter $$\eta$$로 쓰면 cycloid가 된다.
-
-$$
-a = \frac{\Omega_m}{2(\Omega_m - 1)} \left( 1 - \cos\eta \right), \qquad H_0 t = \frac{\Omega_m}{2(\Omega_m - 1)^{3/2}} \left( \eta - \sin\eta \right)
-\tag{34}
-$$
-
-팽창은 $$\eta = \pi$$에서 $$a_{\max} = \Omega_m/(\Omega_m - 1)$$에 이르러 멈추고, $$\eta = 2\pi$$에서 다시 한 점으로 줄어든다.
-
-일반적인 경우에는 수치로 적분한다. 식 (29)에서 $$dt = da/(aH)$$이므로 시각은 다음 적분으로 주어진다. 위끝을 $$a = 1$$로 두면 우주의 나이다.
-
-$$
-t(a) = \frac{1}{H_0} \int_0^a \frac{da'}{a'\,E(a')}
-\tag{35}
-$$
-
-## 직접 바꿔 보기
-
-식 (29)는 $$\dot{a}$$의 제곱에 대한 식이라서, 팽창이 멈췄다가 수축으로 돌아서는 우주에서는 부호를 따로 챙겨야 한다. 그래서 수치로 풀 때는 식 (21)이 편하다. 시간을 $$\tau = H_0 (t - t_0)$$로 재고 식 (24)와 (27)을 넣으면 식 (21)은 다음과 같이 된다.
-
-$$
-\frac{d^2 a}{d\tau^2} = -\frac{\Omega_r}{a^3} - \frac{\Omega_m}{2a^2} + \Omega_\Lambda\,a, \qquad a(0) = 1, \quad \left. \frac{da}{d\tau} \right\rvert_{0} = 1
-\tag{36}
-$$
-
-그림 2는 이 식을 브라우저에서 바로 풀어서 그린 것이다. density parameter를 바꾸면 곡선이 다시 그려지고, curvature는 식 (28)에서 남는 몫으로 정해진다.
-
-{% include friedmann_lab.html %}
-
-모든 곡선이 오늘 같은 점을 같은 기울기로 지나는 것은 식 (36)의 initial condition 때문이다. 회색 선은 비교용으로 그려 둔 네 가지 해다. 지금의 우주는 식 (32), empty universe와 matter만 있는 flat universe는 식 (31), closed universe는 식 (34)다. 곡선의 왼쪽 끝이 $$a = 0$$에 닿는 곳이 Big Bang이고, 거기서 오늘까지가 그 우주의 나이다.
+남은 일은 식 (19)와 식 (23)을 푸는 것이다. pressure와 density의 관계를 정하면 식 (23)에서 density가 scale factor의 함수로 나오고, 그것을 식 (19)에 넣으면 $$a(t)$$에 대한 미분 방정식 하나가 된다. 그 식에서 expansion rate, 우주의 나이, 은하까지의 거리를 구하는 것이 [application 편]({% post_url 2026-12-26-friedmann-application %})이다.
 
 ## 컴퓨터로 검산하기
 
@@ -441,37 +305,6 @@ off-diagonal component가 모두 0: True
 
 식 (12), (15), (16)과 같다. spatial component 셋을 각자의 metric component로 나눈 값이 모두 같다는 것이, spatial component의 식이 하나뿐이라는 말이다.
 
-우주의 나이도 확인해 보자. 식 (35)를 radiation까지 넣어서 수치로 적분한다.
-
-```python
-import numpy as np
-from scipy.integrate import quad
-
-H0 = 67.4                # km/s/Mpc
-Om, Or = 0.315, 9.2e-5   # matter, radiation
-OL = 1 - Om - Or         # flat universe: 식 (28)
-
-
-def E(a):
-    """식 (29)"""
-    return np.sqrt(Or / a**4 + Om / a**3 + OL)
-
-
-hubble_time = 977.8 / H0  # 1/H0를 Gyr(10억 년) 단위로
-
-integral, _ = quad(lambda a: 1 / (a * E(a)), 0, 1)
-
-print(f"1/H0 = {hubble_time:.2f} Gyr")
-print(f"t0   = {integral * hubble_time:.2f} Gyr")
-```
-
-```text
-1/H0 = 14.51 Gyr
-t0   = 13.79 Gyr
-```
-
-식 (33)의 138억 년과 같고, Planck 팀이 발표한 값과도 같다. `977.8`은 단위를 바꾸는 숫자로, 1 Mpc을 km로, 10억 년을 초로 바꿔서 나누면 나온다.
-
 ## 책마다 다른 convention
 
 같은 식이 책마다 조금씩 다르게 생겼다. 옮겨 적기 전에 다음을 확인하는 것이 좋다.
@@ -479,15 +312,14 @@ t0   = 13.79 Gyr
 - **Metric signature.** 여기서는 $$(-,+,+,+)$$를 썼다. $$(+,-,-,-)$$를 쓰는 책에서는 식 (1)의 cosmological constant 항의 부호가 반대로 보인다. Ricci tensor의 정의에 붙는 부호도 책마다 다르다. 결과인 식 (19)와 (21)은 어느 쪽에서나 같다.
 - **Density.** 여기서 $$\rho$$는 mass density다. energy density $$\varepsilon = \rho c^2$$을 쓰는 책에서는 식 (19)의 첫 항이 $$8\pi G \varepsilon/(3c^2)$$이 된다. 광속을 1로 두는 책에서는 둘을 구분하지 않는다.
 - **Curvature.** 여기서는 $$a$$가 단위 없는 수이고 $$k$$가 길이의 제곱분의 1 단위를 가진 실수다. 반대로 $$k$$를 +1, 0, −1 가운데 하나로 고정하고 $$a$$에 길이 단위를 주는 책도 많다.
-- **Curvature parameter의 부호.** 식 (27)의 정의에 음수 부호가 있어서 $$\Omega_k$$는 $$k$$와 부호가 반대다. closed space는 $$\Omega_k < 0$$이다.
 - **Flat하다는 말.** 우주가 flat하다는 것은 $$k = 0$$, 곧 공간이 flat하다는 뜻이다. scale factor가 변하는 한 spacetime은 휘어 있다.
 
 ## 정리
 
 - Einstein field equation (1)에 cosmological principle을 넣으면 metric은 식 (5)가 되고, 미지수는 $$a(t)$$와 $$k$$만 남는다.
-- time component에서 식 (19)가, spatial component에서 식 (21)이 나온다. energy conservation인 식 (23)은 이 둘에 이미 들어 있다.
-- component마다 식 (24)로 density를 쓰면 풀어야 할 식은 식 (29) 하나다.
-- 풀이는 component가 하나일 때 식 (31), matter와 cosmological constant가 함께 있을 때 식 (32)이고, 나머지는 식 (35)나 식 (36)을 수치로 푼다.
+- time component에서 식 (19)가, spatial component에서 식 (21)이 나온다. 열 개였던 식이 두 개가 된다.
+- energy conservation인 식 (23)은 field equation에 이미 들어 있다. 셋 가운데 독립인 것은 둘이고, 실제로 푸는 것은 식 (19)와 식 (23)이다.
+- 이 식들을 푸는 일은 [application 편]({% post_url 2026-12-26-friedmann-application %})에서 이어진다.
 
 ## 참고 문서
 
@@ -495,4 +327,3 @@ t0   = 13.79 Gyr
 - S. M. Carroll, [Lecture Notes on General Relativity](https://arxiv.org/abs/gr-qc/9712019), 8장
 - D. Baumann, *Cosmology*
 - B. Ryden, *Introduction to Cosmology*, 2판
-- Planck Collaboration, [Planck 2018 results. VI. Cosmological parameters](https://arxiv.org/abs/1807.06209)

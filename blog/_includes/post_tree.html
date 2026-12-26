@@ -4,7 +4,9 @@
   front matter show greyed out with a hollow dot and are not linked.
 {% endcomment %}
 {% assign tree_folders = "Cosmology|Astrophysics|Machine Learning|Generative Model|Python" | split: "|" %}
-<ul class="tree">
+{% assign tree_rows = 0 %}
+{% for folder in tree_folders %}{% assign tree_rows = site.categories[folder] | size | plus: tree_rows %}{% endfor %}
+<ul class="tree" style="--rows: {{ tree_rows }}; --folders: {{ tree_folders | size }}">
   {% for folder in tree_folders %}
     {% assign folder_posts = site.categories[folder] %}
     {% assign written = 0 %}

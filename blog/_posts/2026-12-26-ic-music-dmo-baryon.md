@@ -1,6 +1,6 @@
 ---
 title: "IC 3: MUSIC, DMO와 baryon"
-description: 같은 seed에서 dark matter only와 hydro의 initial condition이 갈리는 자리
+description: 같은 seed에서 DMO와 hydro의 IC가 갈리는 자리
 date: 2026-12-26 13:20:00 +0900
 categories:
   - Cosmology
@@ -495,6 +495,8 @@ IC 파일이 나왔다고 끝이 아니다. simulation을 돌리기 전에 다�
 - **Power spectrum.** 입자를 grid에 담아서 power spectrum을 재고 1편의 식 (35)와 견준다. 1편과 2편의 마지막 code가 이 일을 한다. 큰 scale에서 맞지 않으면 normalization이나 growth factor가 틀린 것이다.
 - **Gas의 자리.** gas 입자와 dark matter 입자의 평균 위치가 cell의 절반만큼 어긋나 있는지 본다.
 - **Displacement의 크기.** 2편에서 본 대로 displacement의 rms가 cell 크기에 견주어 작은지 본다. 크면 더 일찍 시작해야 한다.
+
+이렇게 만든 파일을 GADGET-4로 읽어서 돌리는 방법은 [GADGET-4: compile과 source code 구조]({% post_url 2026-12-26-gadget4-compile-and-source %})에 따로 적었다.
 
 ## 한계
 

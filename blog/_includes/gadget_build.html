@@ -1,0 +1,35 @@
+<figure class="lab" id="gadget-build">
+  <div class="lab-plot" role="img" aria-label="Config.sh와 Makefile.systype, source file이 make를 거쳐 Gadget4 실행 파일이 되는 흐름" style="cursor: default; min-height: 0">
+    <svg viewBox="0 0 660 262" style="margin: 0 auto; max-width: 660px; width: 100%" aria-hidden="true">
+      <g style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; fill: var(--ink)" text-anchor="middle">
+        <rect class="lab-frame" x="14" y="16" width="176" height="34" rx="3"/>
+        <text x="102" y="38">Config.sh</text>
+        <rect class="lab-frame" x="242" y="16" width="176" height="34" rx="3"/>
+        <text x="330" y="38">Makefile.systype</text>
+        <rect class="lab-frame" x="470" y="16" width="176" height="34" rx="3"/>
+        <text x="558" y="38">src/*/*.cc</text>
+
+        <rect class="lab-frame" x="14" y="112" width="176" height="34" rx="3"/>
+        <text x="102" y="134">build/gadgetconfig.h</text>
+        <rect class="lab-frame" x="242" y="112" width="176" height="34" rx="3"/>
+        <text x="330" y="134">CPP, CFLAGS, LIBS</text>
+        <rect class="lab-frame" x="470" y="112" width="176" height="34" rx="3"/>
+        <text x="558" y="134">build/*/*.o</text>
+
+        <rect class="lab-frame" x="470" y="212" width="176" height="34" rx="3" style="stroke: var(--ink); stroke-width: 1.5"/>
+        <text x="558" y="234" style="font-weight: 600">Gadget4</text>
+      </g>
+      <path class="lab-cross" fill="none" d="M102 50V110M98 103l4 7 4-7"/>
+      <path class="lab-cross" fill="none" d="M330 50V110M326 103l4 7 4-7"/>
+      <path class="lab-cross" fill="none" d="M558 50V110M554 103l4 7 4-7"/>
+      <path class="lab-cross" fill="none" d="M190 129H240M233 125l7 4-7 4"/>
+      <path class="lab-cross" fill="none" d="M418 129H468M461 125l7 4-7 4"/>
+      <path class="lab-cross" fill="none" d="M558 146V210M554 203l4 7 4-7"/>
+      <text class="lab-label" x="110" y="84">config.py</text>
+      <text class="lab-label" x="338" y="84">SYSTYPE, buildsystem/</text>
+      <text class="lab-label" x="566" y="84">compile</text>
+      <text class="lab-label" x="550" y="182" text-anchor="end">link: GSL, HDF5, FFTW</text>
+    </svg>
+  </div>
+  <figcaption>그림 1. <code>make</code>가 하는 일. <code>Config.sh</code>는 header 하나가 되어 모든 source file의 첫 줄에 들어가고, <code>Makefile</code>도 그 header를 읽어서 무엇을 compile하고 어떤 library를 붙일지 정한다. compiler와 library의 경로는 <code>Makefile.systype</code>이 고른 <code>buildsystem/</code>의 파일에서 온다.</figcaption>
+</figure>
