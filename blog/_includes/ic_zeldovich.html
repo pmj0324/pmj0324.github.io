@@ -1,0 +1,20 @@
+<figure class="lab" id="ic-zeldovich">
+  <div class="lab-presets" role="group" aria-label="random seed">
+    <button type="button" data-seed="1">seed 1</button>
+    <button type="button" data-seed="2">seed 2</button>
+    <button type="button" data-seed="3">seed 3</button>
+  </div>
+  <div class="lab-plot" role="img" aria-label="Zel'dovich approximation으로 옮긴 입자의 2차원 분포" style="cursor: default"></div>
+  <div class="lab-controls">
+    <label class="lab-control"><span class="lab-name" data-tex="D">D</span><input type="range" min="0" max="100" step="1" value="36" data-in="D" aria-label="growth factor D. 1차 shell crossing이 일어나는 값을 1로 잡았다"><output data-out="D">0.30</output></label>
+  </div>
+  <div class="lab-facts">
+    <p><span class="lab-math" data-fact="sigma"></span><span class="lab-gloss" data-gloss="sigma"></span></p>
+    <p><span class="lab-math" data-fact="shift"></span><span class="lab-gloss" data-gloss="shift"></span></p>
+    <p><span class="lab-math" data-fact="peak"></span><span class="lab-gloss" data-gloss="peak"></span></p>
+    <p><span class="lab-math" data-fact="crossed"></span><span class="lab-gloss" data-gloss="crossed"></span></p>
+  </div>
+  <figcaption>그림 1. 2차원에서의 Zel'dovich approximation, 식 (25). grid에 놓은 입자를 Gaussian random field 하나에서 구한 displacement만큼 옮겼다. D는 첫 shell crossing이 일어나는 값을 1로 잡은 growth factor이고, 슬라이더의 눈금이 그 자리다. 파란 입자는 식 (27)의 Dλ<sub>1</sub>이 1을 넘은 것, 곧 shell crossing을 지난 것이다. seed를 바꾸면 같은 power spectrum의 다른 realization이 된다.</figcaption>
+  <noscript><p class="lab-off">이 그림은 자바스크립트를 켜야 보인다.</p></noscript>
+</figure>
+<script src="{{ '/blog/assets/js/ic-zeldovich.js' | relative_url }}?v=3" defer></script>

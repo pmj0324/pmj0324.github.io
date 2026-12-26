@@ -1,0 +1,18 @@
+<figure class="lab" id="ic-spectrum">
+  <div class="lab-plot" tabindex="0" role="img" aria-label="오늘의 linear power spectrum과 box가 담는 구간">
+    <div class="lab-tip" hidden></div>
+  </div>
+  <div class="lab-controls">
+    <label class="lab-control"><span class="lab-name" data-tex="L">L</span><input type="range" min="0" max="18" step="1" value="10" data-in="L" aria-label="box의 한 변 L, 단위는 Mpc/h"><output data-out="L">256</output></label>
+    <label class="lab-control"><span class="lab-name" data-tex="N">N</span><input type="range" min="5" max="12" step="1" value="7" data-in="N" aria-label="한 변의 cell 수 N"><output data-out="N">128</output></label>
+  </div>
+  <div class="lab-facts">
+    <p><span class="lab-math" data-fact="kf"></span><span class="lab-gloss" data-gloss="kf"></span></p>
+    <p><span class="lab-math" data-fact="kny"></span><span class="lab-gloss" data-gloss="kny"></span></p>
+    <p><span class="lab-math" data-fact="mass"></span><span class="lab-gloss" data-gloss="mass"></span></p>
+    <p><span class="lab-math" data-fact="lost"></span><span class="lab-gloss" data-gloss="lost"></span></p>
+  </div>
+  <figcaption>그림 1. 오늘의 linear power spectrum, 식 (28)부터 식 (34). 두 축 모두 로그 눈금이다. 파란 구간이 box가 담는 fundamental mode와 Nyquist frequency 사이이고, 슬라이더의 눈금은 이 글에서 만드는 box다. L의 단위는 h<sup>−1</sup> Mpc이다.</figcaption>
+  <noscript><p class="lab-off">이 그림은 자바스크립트를 켜야 보인다.</p></noscript>
+</figure>
+<script src="{{ '/blog/assets/js/ic-spectrum.js' | relative_url }}?v=2" defer></script>
