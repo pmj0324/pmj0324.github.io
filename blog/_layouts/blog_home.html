@@ -27,26 +27,28 @@ layout: default
       {% assign shown = 0 %}
       {% for post in site.posts %}
         {% if post.planned %}{% continue %}{% endif %}
+        {% comment %} Three recent posts: the tree beside them lists every post. {% endcomment %}
+        {% if shown == 3 %}{% break %}{% endif %}
         <article class="row entry{% if shown == 0 %} entry-lead{% endif %}">
           <p class="entry-when"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time><span class="ago" data-ago="{{ post.date | date: '%Y-%m-%d' }}"></span></p>
           <div class="entry-body">
             <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
             {% if post.description %}<p class="entry-desc">{{ post.description }}</p>{% endif %}
             {% if shown == 0 %}
-              <p class="entry-excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 24 }} <a href="{{ post.url | relative_url }}">계속 읽기</a></p>
+              <p class="entry-excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 16 }} <a href="{{ post.url | relative_url }}">계속 읽기</a></p>
               {% assign parts = post.content | split: '<h2' %}
               {% if parts.size > 3 %}
                 <div class="outline">
                   <p class="outline-label">이 글에 들어 있는 것</p>
                   <ol>
-                    {% for part in parts offset: 1 limit: 6 %}
+                    {% for part in parts offset: 1 limit: 4 %}
                       {% assign head = part | split: '</h2>' | first %}
                       {% assign anchor = "" %}
                       {% if head contains 'id="' %}{% assign anchor = head | split: 'id="' | last | split: '"' | first %}{% endif %}
                       <li><a href="{{ post.url | relative_url }}{% if anchor != '' %}#{{ anchor }}{% endif %}"><span>{{ '<h2' | append: head | strip_html | strip }}</span></a></li>
                     {% endfor %}
                   </ol>
-                  {% if parts.size > 7 %}<p class="outline-more"><a href="{{ post.url | relative_url }}">외 {{ parts.size | minus: 7 }}개 더 보기</a></p>{% endif %}
+                  {% if parts.size > 5 %}<p class="outline-more"><a href="{{ post.url | relative_url }}">외 {{ parts.size | minus: 5 }}개 더 보기</a></p>{% endif %}
                 </div>
               {% endif %}
             {% endif %}

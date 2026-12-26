@@ -71,6 +71,7 @@ https://pmj0324.github.io/blog/
 현재 사용할 수 있는 폴더 이름은 다음과 같습니다.
 
 - `Cosmology`
+- `Astrophysics`
 - `Machine Learning`
 - `Generative Model`
 - `Python`
@@ -140,6 +141,8 @@ print("Hello, world!")
 
 - 모양: `blog/_includes/friedmann_lab.html`
 - 계산과 그리기: `blog/assets/js/friedmann-lab.js`
+- 같은 글의 성분별 밀도 그림: `blog/_includes/friedmann_density.html`. 그리는 코드는 위 스크립트에 함께 있어서, 이 그림만 따로 쓸 수는 없다.
+- 슈바르츠실트 해 글의 유효 퍼텐셜 그림: `blog/_includes/schwarzschild_potential.html`과 `blog/assets/js/schwarzschild.js`
 - 스타일: `blog/assets/css/style.css`의 `.lab` 부분
 
 이 줄의 앞뒤에는 빈 줄을 하나씩 둔다.

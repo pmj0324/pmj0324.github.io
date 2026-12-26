@@ -267,8 +267,8 @@ a.tag:hover { background: var(--ink); color: var(--bg); }
   column-gap: var(--home-gap);
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--home-side);
-  padding-bottom: 24px;
-  padding-top: 34px;
+  padding-bottom: 20px;
+  padding-top: 26px;
 }
 .hero-statement h1 { color: var(--ink); font-size: clamp(34px, 4.6vw, 58px); font-weight: 700; letter-spacing: -.055em; line-height: 1.08; }
 .hero-statement p { color: var(--muted); font-size: clamp(17px, 1.75vw, 22px); letter-spacing: -.03em; line-height: 1.35; margin-top: 14px; }
@@ -459,7 +459,7 @@ a.tag:hover { background: var(--ink); color: var(--bg); }
 
 /* On the home page the tree sits beside the recent posts, a little tighter
    so both fit on one screen. */
-.home .tree { --folder-row: 38px; --post-row: 30px; --between: 7px; padding-top: 12px; }
+.home .tree { --folder-row: 32px; --post-row: 26px; --between: 4px; padding-top: 10px; }
 .tree-key { display: flex; justify-content: space-between; }
 .tree-key b { color: var(--text); font-family: var(--mono); font-weight: 400; letter-spacing: 0; margin-left: 5px; }
 .key-dot { background: var(--accent); border-radius: 50%; display: inline-block; height: 7px; margin: 0 6px 0 14px; vertical-align: 0; width: 7px; }
@@ -590,9 +590,14 @@ a.tag:hover { background: var(--ink); color: var(--bg); }
 .highlight .gp { color: var(--hl-comment); user-select: none; }
 .highlight .err { color: inherit; }
 
-.post-body table { border-collapse: collapse; display: block; font-size: 14.4px; line-height: 1.5; margin: 1.7em 0; overflow-x: auto; width: 100%; }
-.post-body th { border-bottom: 1px dotted var(--dot); color: var(--muted); font-size: 12px; font-weight: 400; letter-spacing: .05em; padding: 0 16px 8px 0; text-align: left; white-space: nowrap; }
-.post-body td { border-bottom: 1px dotted var(--dot); padding: 9px 16px 9px 0; vertical-align: top; }
+/* Tables are set as in a paper: a rule above, a rule under the head, a rule
+   below, and only hairlines between rows. */
+.post-body table { border-bottom: 1.5px solid var(--ink); border-collapse: collapse; border-top: 1.5px solid var(--ink); font-size: 15px; line-height: 1.55; margin: 2em 0; width: 100%; }
+.post-body th { border-bottom: 1px solid var(--ink); color: var(--ink); font-size: 13.5px; font-weight: 600; letter-spacing: -.005em; padding: 10px 24px 9px 0; text-align: left; white-space: nowrap; }
+.post-body td { border-top: 1px solid var(--line); padding: 10px 24px 10px 0; vertical-align: baseline; }
+.post-body tbody tr:first-child td { border-top: 0; }
+.post-body th:last-child, .post-body td:last-child { padding-right: 0; }
+.post-body td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
 
 /* Formulas. A post with `math: true` loads KaTeX, which draws what is written
    between $$ and $$. A formula on a line of its own becomes a row of the
@@ -611,44 +616,43 @@ a.tag:hover { background: var(--ink); color: var(--bg); }
 .post-body .math-glue { display: inline-block; }
 .post-body td .math-glue { white-space: nowrap; }
 
-/* A figure the reader can work: a plot, the sliders that drive it, and the
-   facts that follow from them. Chosen things are in ink, the live curve in
-   one blue, everything else recedes. */
-.lab { --plot: var(--accent); border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); margin: 2em 0; padding: 16px 0 6px; }
+/* A figure the reader can work, drawn as on paper: two axes with ticks, grey
+   curves named where they leave the plot, and the chosen curve in one blue.
+   Under it, the three amounts that drive it and what follows from them. */
+.lab { --plot: var(--accent); margin: 2.4em 0 2.6em; }
 /* The page's blue is a shade too light for a thin line on the dark surface. */
 [data-theme="dark"] .lab { --plot: #6f8dff; }
 .post-body .lab p { margin: 0; }
-.lab-head { align-items: baseline; column-gap: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; row-gap: 8px; }
-.lab-presets { column-gap: 18px; display: flex; flex-wrap: wrap; row-gap: 4px; }
+.lab-presets { column-gap: 18px; display: flex; flex-wrap: wrap; row-gap: 2px; }
 .lab-presets button { background: none; border: 0; color: var(--muted); cursor: pointer; font: inherit; font-size: 14.4px; letter-spacing: -.01em; line-height: 24px; padding: 0; transition: color .15s ease; }
 .lab-presets button:hover { color: var(--ink); }
 .lab-presets button[aria-pressed="true"] { box-shadow: 0 1px 0 var(--ink); color: var(--ink); }
-.lab-key { color: var(--muted); column-gap: 16px; display: flex; font-size: 12px; letter-spacing: .02em; line-height: 24px; }
-.key-line { border-top: 2px solid var(--plot); display: inline-block; margin-right: 7px; vertical-align: 4px; width: 16px; }
-.key-line.is-ref { border-top: 1.5px dashed var(--muted); }
-.lab-plot { cursor: crosshair; margin-top: 12px; min-height: 230px; outline-offset: 4px; position: relative; touch-action: pan-y; }
+.lab-plot { cursor: crosshair; margin-top: 14px; min-height: 240px; outline-offset: 4px; position: relative; touch-action: pan-y; }
 .lab-plot svg { display: block; overflow: visible; }
-.lab-grid { stroke: var(--line); stroke-width: 1; }
-.lab-now { stroke: var(--dot); stroke-width: 1; }
-.lab-base { stroke: var(--mark); stroke-width: 1; }
-.lab-tick { fill: var(--muted); font-family: var(--mono); font-size: 11px; }
-.lab-axis { fill: var(--text); font-family: KaTeX_Math, "Times New Roman", serif; font-size: 15px; font-style: italic; }
-.lab-ref { fill: none; stroke: var(--muted); stroke-dasharray: 6 4; stroke-width: 1.5; }
+.lab-frame { fill: none; stroke: var(--soft); stroke-width: 1; }
+.lab-today { stroke: var(--dot); stroke-dasharray: 1 4; stroke-linecap: round; stroke-width: 1; }
+.lab-tick { fill: var(--soft); font-family: KaTeX_Main, "Times New Roman", serif; font-size: 13.5px; }
+.lab-axis { fill: var(--ink); font-family: KaTeX_Math, "Times New Roman", serif; font-size: 17px; font-style: italic; }
+.lab-label { fill: var(--muted); font-size: 12px; letter-spacing: -.01em; }
+.lab-sub { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.lab-rule { stroke: var(--ink); stroke-linecap: round; stroke-width: 1.5; }
+.lab-ref { fill: none; stroke: var(--mark); stroke-width: 1; }
+.lab-ref.is-dashed { stroke: var(--soft); stroke-dasharray: 5 4; stroke-width: 1.25; }
 .lab-line { fill: none; stroke: var(--plot); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
 .lab-cross { stroke: var(--mark); stroke-width: 1; }
 .lab-dot { fill: var(--plot); stroke: var(--bg); stroke-width: 2; }
-.lab-dot.is-ref { fill: var(--muted); }
 .lab-dot.is-now { fill: var(--ink); }
-.lab-tip { background: var(--bg); border: 1px solid var(--dot); font-size: 12.5px; line-height: 20px; padding: 7px 12px 8px; pointer-events: none; position: absolute; top: 2px; white-space: nowrap; z-index: 2; }
+.lab-dot.is-open { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+.lab-tip { background: var(--bg); border: 1px solid var(--dot); line-height: 19px; padding: 6px 11px 7px; pointer-events: none; position: absolute; white-space: nowrap; z-index: 2; }
+.lab-tip-value { color: var(--ink); font-family: var(--mono); font-size: 13px; }
 .lab-tip-when { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.lab-tip b { color: var(--ink); font-family: var(--mono); font-weight: 500; margin-right: 10px; }
-.lab-tip span { color: var(--muted); }
-.lab-axis-note { color: var(--muted); font-size: 12px; letter-spacing: .02em; line-height: 18px; padding: 4px 0 0 30px; }
-.lab-controls { column-gap: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 22px; row-gap: 14px; }
-.lab-control { align-items: baseline; column-gap: 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-.lab-name { color: var(--ink); font-size: 14.4px; font-weight: 600; letter-spacing: -.01em; }
+.lab-tip-head { color: var(--ink); font-size: 13px; font-variant-numeric: tabular-nums; }
+.lab-controls { margin-top: 14px; }
+.lab-control { align-items: center; column-gap: 16px; display: grid; grid-template-columns: 30px minmax(0, 1fr) 46px; height: 34px; }
+.lab-name { color: var(--ink); white-space: nowrap; }
+.lab-name .katex, .lab-math .katex { font-size: 1.08em; }
 .lab sub { font-size: .72em; line-height: 0; }
-.lab output { color: var(--text); font-family: var(--mono); font-size: 13px; }
+.lab output { color: var(--text); font-family: var(--mono); font-size: 13px; text-align: right; }
 /* The track: ink up to the handle, a hairline after it, and one small tick
    where our own universe sits. The handle travels between 7px from each end. */
 .lab-control input {
@@ -660,9 +664,8 @@ a.tag:hover { background: var(--ink); color: var(--bg); }
     linear-gradient(var(--ink), var(--ink)) no-repeat 0 50% / calc(7px + var(--travel) * var(--at, 0)) 1px,
     linear-gradient(var(--dot), var(--dot)) no-repeat 0 50% / 100% 1px;
   cursor: pointer;
-  grid-column: 1 / -1;
   height: 26px;
-  margin: 2px 0 0;
+  margin: 0;
   width: 100%;
 }
 .lab-control input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; background: var(--ink); border: 0; border-radius: 50%; box-shadow: 0 0 0 3px var(--bg); height: 14px; transition: background-color .15s ease, transform .15s ease; width: 14px; }
@@ -670,12 +673,12 @@ a.tag:hover { background: var(--ink); color: var(--bg); }
 .lab-control input::-moz-range-track { background: none; }
 .lab-control input:hover::-webkit-slider-thumb { background: var(--plot); }
 .lab-control input:active::-webkit-slider-thumb { background: var(--plot); transform: scale(1.15); }
-.lab-facts { font-size: 14.4px; line-height: 1.5; margin: 14px 0 0; }
-.lab-facts > div { align-items: baseline; border-top: 1px solid var(--line); column-gap: 16px; display: grid; grid-template-columns: 84px minmax(0, 1fr); padding: 8px 0; }
-.lab-facts dt { color: var(--muted); font-size: 12px; letter-spacing: .05em; line-height: 21.6px; }
-.lab-facts dd { color: var(--ink); line-height: 21.6px; margin: 0; }
-.lab-facts .num { margin-right: 12px; }
-.lab:not(.is-ready) .lab-facts, .lab:not(.is-ready) .lab-key, .lab:not(.is-ready) .lab-axis-note { visibility: hidden; }
+.lab-facts { column-gap: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; row-gap: 4px; }
+.lab-facts p { align-items: baseline; column-gap: 14px; display: flex; line-height: 28px; min-width: 0; }
+.lab-math { color: var(--ink); flex: none; }
+.lab-gloss { color: var(--muted); font-size: 13.6px; }
+.lab figcaption { border-top: 1px solid var(--line); color: var(--muted); font-size: 13.6px; line-height: 1.65; margin-top: 16px; padding-top: 12px; }
+.lab:not(.is-ready) .lab-facts { visibility: hidden; }
 .lab-off { color: var(--muted); font-size: 13.6px; }
 
 /* Contents beside the post: a rail, and a blue marker that slides to the
@@ -768,10 +771,9 @@ a.tag:hover { background: var(--ink); color: var(--bg); }
 
   .post-body { font-size: 16px; line-height: 1.82; }
   .post-body h2 { font-size: 23px; }
-  .lab-controls { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
-  /* A narrow plot has no room for names in the note: the key above has them. */
-  .lab-tip span { display: none; }
-  .lab-tip b { margin-right: 0; }
+  .lab-facts { grid-template-columns: minmax(0, 1fr); }
+  .post-body table { display: block; font-size: 14.4px; overflow-x: auto; }
+  .post-body th, .post-body td { padding-right: 14px; }
   /* No room for a number at the edge: it follows its formula instead. */
   .post-body .katex-display > .katex > .katex-html > .katex-tag { margin-left: 1.4em; position: static; }
   .post-body div.highlighter-rouge, .post-body > pre { border-radius: 0; margin-left: calc(var(--pad) * -1); margin-right: calc(var(--pad) * -1); }

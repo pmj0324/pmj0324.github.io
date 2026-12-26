@@ -1,30 +1,27 @@
-<div class="lab" id="friedmann-lab">
-  <div class="lab-head">
-    <div class="lab-presets" role="group" aria-label="미리 맞춰 둔 우주">
-      <button type="button" data-set="315,0,685">우리 우주</button>
-      <button type="button" data-set="1000,0,0">물질만</button>
-      <button type="button" data-set="0,1000,0">복사만</button>
-      <button type="button" data-set="0,0,1000">우주 상수만</button>
-      <button type="button" data-set="0,0,0">빈 우주</button>
-      <button type="button" data-set="2000,0,0">닫힌 우주</button>
-    </div>
-    <p class="lab-key"><span><i class="key-line"></i>지금 고른 우주</span><span><i class="key-line is-ref"></i>우리 우주</span></p>
+<figure class="lab" id="friedmann-lab">
+  <div class="lab-presets" role="group" aria-label="미리 맞춰 둔 해">
+    <button type="button" data-set="315,0,685">지금의 우주</button>
+    <button type="button" data-set="1000,0,0">물질만</button>
+    <button type="button" data-set="0,1000,0">복사만</button>
+    <button type="button" data-set="0,0,1000">우주 상수만</button>
+    <button type="button" data-set="0,0,0">빈 우주</button>
+    <button type="button" data-set="2000,0,0">닫힌 우주</button>
   </div>
-  <div class="lab-plot" tabindex="0" role="img" aria-label="시간에 따른 우주의 크기 a 그래프">
+  <div class="lab-plot" tabindex="0" role="img" aria-label="시간에 따른 척도 인자 a의 그래프">
     <div class="lab-tip" hidden></div>
   </div>
-  <p class="lab-axis-note">가로는 오늘부터 잰 시간(년), 세로는 오늘을 1로 둔 우주의 크기</p>
   <div class="lab-controls">
-    <label class="lab-control"><span class="lab-name">물질 Ω<sub>m</sub></span><output data-out="m">0.315</output><input type="range" min="0" max="2000" step="5" value="315" data-in="m" style="--ours: .1575"></label>
-    <label class="lab-control"><span class="lab-name">복사 Ω<sub>r</sub></span><output data-out="r">0.000</output><input type="range" min="0" max="1000" step="5" value="0" data-in="r" style="--ours: 0"></label>
-    <label class="lab-control"><span class="lab-name">우주 상수 Ω<sub>Λ</sub></span><output data-out="l">0.685</output><input type="range" min="0" max="1500" step="5" value="685" data-in="l" style="--ours: .4567"></label>
+    <label class="lab-control"><span class="lab-name" data-tex="\Omega_m">Ω<sub>m</sub></span><input type="range" min="0" max="2000" step="5" value="315" data-in="m" style="--ours: .1575" aria-label="물질의 밀도 매개변수"><output data-out="m">0.315</output></label>
+    <label class="lab-control"><span class="lab-name" data-tex="\Omega_r">Ω<sub>r</sub></span><input type="range" min="0" max="1000" step="5" value="0" data-in="r" style="--ours: 0" aria-label="복사의 밀도 매개변수"><output data-out="r">0.000</output></label>
+    <label class="lab-control"><span class="lab-name" data-tex="\Omega_\Lambda">Ω<sub>Λ</sub></span><input type="range" min="0" max="1500" step="5" value="685" data-in="l" style="--ours: .4567" aria-label="우주 상수의 밀도 매개변수"><output data-out="l">0.685</output></label>
   </div>
-  <dl class="lab-facts">
-    <div><dt>곡률 Ω<sub>k</sub></dt><dd><output class="num" data-out="k">0.000</output><span data-fact="space"></span></dd></div>
-    <div><dt>나이</dt><dd data-fact="age"></dd></div>
-    <div><dt>지금</dt><dd data-fact="now"></dd></div>
-    <div><dt>앞날</dt><dd data-fact="fate"></dd></div>
-  </dl>
-  <noscript><p class="lab-off">이 그래프는 자바스크립트를 켜야 움직인다.</p></noscript>
-</div>
-<script src="{{ '/blog/assets/js/friedmann-lab.js' | relative_url }}?v=4" defer></script>
+  <div class="lab-facts">
+    <p><span class="lab-math" data-fact="k"></span><span class="lab-gloss" data-gloss="k"></span></p>
+    <p><span class="lab-math" data-fact="age"></span><span class="lab-gloss" data-gloss="age"></span></p>
+    <p><span class="lab-math" data-fact="q"></span><span class="lab-gloss" data-gloss="q"></span></p>
+    <p><span class="lab-math" data-fact="fate"></span><span class="lab-gloss" data-gloss="fate"></span></p>
+  </div>
+  <figcaption>그림 2. 식 (36)의 해. 파란 선이 고른 우주이고 회색 선은 비교용이다. 가로축은 허블 시간을 단위로 오늘부터 잰 시간이다.</figcaption>
+  <noscript><p class="lab-off">이 그림은 자바스크립트를 켜야 움직인다.</p></noscript>
+</figure>
+<script src="{{ '/blog/assets/js/friedmann-lab.js' | relative_url }}?v=9" defer></script>

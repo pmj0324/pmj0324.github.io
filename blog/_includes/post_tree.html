@@ -3,7 +3,7 @@
   folder: posts written / posts in all. Posts marked `planned: true` in their
   front matter show greyed out with a hollow dot and are not linked.
 {% endcomment %}
-{% assign tree_folders = "Cosmology|Machine Learning|Generative Model|Python" | split: "|" %}
+{% assign tree_folders = "Cosmology|Astrophysics|Machine Learning|Generative Model|Python" | split: "|" %}
 <ul class="tree">
   {% for folder in tree_folders %}
     {% assign folder_posts = site.categories[folder] %}
