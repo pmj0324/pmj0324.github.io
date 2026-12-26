@@ -87,7 +87,7 @@
     // Written along the line, on its empty side: the curves crowd the other one.
     var at = x(1) - 6, mid = y(1.15);
     // On a narrow screen the gap is too small for it: the caption names the line.
-    if (x(1) - x(0) >= 26) el("text", { class: "lab-label", x: at, y: mid, "text-anchor": "middle", transform: "rotate(-90 " + at + " " + mid + ")" }, "지평선");
+    if (x(1) - x(0) >= 26) el("text", { class: "lab-label", x: at, y: mid, "text-anchor": "middle", transform: "rotate(-90 " + at + " " + mid + ")" }, "horizon");
 
     el("path", { class: "lab-frame", d: "M" + edge.left + " " + edge.top + "V" + floor + "H" + right });
     for (i = 0; i <= 5; i++) {
@@ -119,8 +119,8 @@
     // The two curves run together on the right, so the Newtonian one is named
     // up where it stands alone: at U = 1.15, which it crosses once.
     var alone = (-1 + Math.sqrt(1 + 0.6 * l * l)) / 0.3;
-    el("text", { class: "lab-label", x: x(alone) + 9, y: y(1.15) + 4 }, "뉴턴");
-    el("text", { class: "lab-label", x: right + 8, y: y(gr(X1, l)) + 4 }, "상대론");
+    el("text", { class: "lab-label", x: x(alone) + 9, y: y(1.15) + 4 }, "Newton");
+    el("text", { class: "lab-label", x: right + 8, y: y(gr(X1, l)) + 4 }, "GR");
 
     if (found) {
       if (gr(found.inner, l) <= Y1) el("circle", { class: "lab-dot is-open", cx: x(found.inner), cy: y(gr(found.inner, l)), r: 4 });
@@ -144,18 +144,18 @@
     input.style.setProperty("--at", (+input.value - +input.min) / (+input.max - +input.min));
     if (found) {
       var energy = Math.sqrt(gr(found.outer, l)), top = gr(found.inner, l);
-      say("stable", "r_+ = " + found.outer.toFixed(2) + "\\,r_s", "r+ = " + found.outer.toFixed(2) + " rs", "안정한 원 궤도");
-      say("unstable", "r_- = " + found.inner.toFixed(2) + "\\,r_s", "r− = " + found.inner.toFixed(2) + " rs", "불안정한 원 궤도");
-      say("energy", "\\varepsilon(r_+) = " + energy.toFixed(4), "ε(r+) = " + energy.toFixed(4), "정지 에너지의 " + ((1 - energy) * 100).toFixed(1) + "%를 내놓았다");
+      say("stable", "r_+ = " + found.outer.toFixed(2) + "\\,r_s", "r+ = " + found.outer.toFixed(2) + " rs", "stable circular orbit");
+      say("unstable", "r_- = " + found.inner.toFixed(2) + "\\,r_s", "r− = " + found.inner.toFixed(2) + " rs", "unstable circular orbit");
+      say("energy", "\\varepsilon(r_+) = " + energy.toFixed(4), "ε(r+) = " + energy.toFixed(4), "rest energy의 " + ((1 - energy) * 100).toFixed(1) + "%를 내놓았다");
       say("barrier", "U(r_-) = " + top.toFixed(3), "U(r−) = " + top.toFixed(3),
         top > 1 ? "ε > " + Math.sqrt(top).toFixed(3) + "인 입자만 넘는다" : "멀리서 정지해 있던 입자도 넘는다");
     } else {
-      say("stable", "\\ell < \\sqrt{3}", "ℓ < √3", "원 궤도가 없다");
-      say("unstable", "\\frac{dU}{dr} > 0", "dU/dr > 0", "퍼텐셜에 골도 마루도 없다");
-      say("energy", "r_{\\mathrm{ISCO}} = 3\\,r_s", "r_ISCO = 3 rs", "마지막 원 궤도가 있던 곳");
-      say("barrier", "r \\to r_s", "r → rs", "어떤 입자든 지평선까지 떨어진다");
+      say("stable", "\\ell < \\sqrt{3}", "ℓ < √3", "circular orbit이 없다");
+      say("unstable", "\\frac{dU}{dr} > 0", "dU/dr > 0", "potential에 골도 마루도 없다");
+      say("energy", "r_{\\mathrm{ISCO}} = 3\\,r_s", "r_ISCO = 3 rs", "마지막 circular orbit이 있던 곳");
+      say("barrier", "r \\to r_s", "r → rs", "어떤 입자든 horizon까지 떨어진다");
     }
-    plot.setAttribute("aria-label", "슈바르츠실트 계량의 유효 퍼텐셜 그래프. 각운동량 ℓ = " + l.toFixed(2) + ". " + said.join(", ") +
+    plot.setAttribute("aria-label", "Schwarzschild metric의 effective potential 그래프. angular momentum ℓ = " + l.toFixed(2) + ". " + said.join(", ") +
       ". 좌우 화살표 키로 반지름을 옮겨 값을 읽을 수 있다.");
   }
 
@@ -170,10 +170,10 @@
     small.textContent = "s";
     head.appendChild(small);
     tip.appendChild(head);
-    [["상대론", pointer > 1 ? gr(pointer, l) : null], ["뉴턴", newton(pointer, l)]].forEach(function (row) {
+    [["GR", pointer > 1 ? gr(pointer, l) : null], ["Newton", newton(pointer, l)]].forEach(function (row) {
       var line = document.createElement("p");
       line.className = "lab-tip-when";
-      line.textContent = row[0] + " " + (row[1] === null ? "지평선 안" : "U = " + row[1].toFixed(3));
+      line.textContent = row[0] + " " + (row[1] === null ? "horizon 안" : "U = " + row[1].toFixed(3));
       tip.appendChild(line);
     });
     tip.hidden = false;

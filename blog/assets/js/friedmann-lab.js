@@ -10,9 +10,9 @@
   // Four solutions drawn for comparison, as in the textbook figure.
   var GUIDES = [
     { set: [315, 0, 685], name: "지금의 우주" },
-    { set: [0, 0, 0], name: "빈 우주" },
-    { set: [1000, 0, 0], name: "물질만" },
-    { set: [2000, 0, 0], name: "닫힌 우주" }
+    { set: [0, 0, 0], name: "empty" },
+    { set: [1000, 0, 0], name: "matter만" },
+    { set: [2000, 0, 0], name: "closed" }
   ];
   var T_FROM = -1.1, T_TO = 2.2;  // the plotted span of tau = H0 (t - t0)
   var A_TOP = 3.6;                // the plotted height
@@ -118,9 +118,9 @@
     var plot = figure.querySelector(".lab-plot"), tip = figure.querySelector(".lab-tip");
     var matter = 0.315, radiation = 9.2e-5, constant = 1 - matter - radiation;
     var lines = [
-      { name: "복사", at: function (x) { return Math.log10(radiation) - 4 * x; } },
-      { name: "물질", at: function (x) { return Math.log10(matter) - 3 * x; } },
-      { name: "우주 상수", at: function () { return Math.log10(constant); } }
+      { name: "radiation", at: function (x) { return Math.log10(radiation) - 4 * x; } },
+      { name: "matter", at: function (x) { return Math.log10(matter) - 3 * x; } },
+      { name: "Λ", at: function () { return Math.log10(constant); } }
     ];
     // Where one ingredient hands over to the next.
     var turns = [Math.log10(radiation / matter), Math.log10(matter / constant) / 3];
@@ -167,7 +167,7 @@
       var floor = y(Y0), right = size.w - edge.right, i;
 
       turns.forEach(function (turn) { el("line", { class: "lab-today", x1: x(turn), x2: x(turn), y1: edge.top, y2: floor }); });
-      var eras = size.w < 480 ? ["복사", "물질", "상수"] : ["복사 시대", "물질 시대", "우주 상수 시대"];
+      var eras = size.w < 480 ? ["radiation", "matter", "Λ"] : ["radiation era", "matter era", "Λ era"];
       [X0, turns[0], turns[1], X1].forEach(function (from, n, all) {
         if (n < 3) el("text", { class: "lab-label", x: (x(from) + x(all[n + 1])) / 2, y: edge.top + 11, "text-anchor": "middle" }, eras[n]);
       });
@@ -400,9 +400,9 @@
     }
 
     say("k", "\\Omega_k = " + signed(u.k, 3), "Ωk = " + minus(signed(u.k, 3)),
-      u.k === 0 ? "평탄한 공간" : u.k < 0 ? "닫힌 공간" : "열린 공간");
+      u.k === 0 ? "flat space" : u.k < 0 ? "closed space" : "open space");
 
-    if (u.bounced) say("age", "a_{\\min} = " + u.trough.toFixed(2), "a_min = " + u.trough.toFixed(2), "대폭발 없이 수축에서 튕겨 나온 우주");
+    if (u.bounced) say("age", "a_{\\min} = " + u.trough.toFixed(2), "a_min = " + u.trough.toFixed(2), "Big Bang 없이 수축에서 튕겨 나온 우주");
     else if (u.endless) say("age", "t_0 \\to \\infty", "t0 → ∞", "시작이 없다");
     else if (u.bang === null) say("age", "t_0 > 60\\,H_0^{-1}", "t0 > 60/H0", "나이가 8,700억 년보다 길다");
     else say("age", "t_0 = " + (-u.bang).toFixed(3) + "\\,H_0^{-1}", "t0 = " + (-u.bang).toFixed(3) + "/H0",
@@ -419,8 +419,8 @@
       say("fate", "a \\to \\infty", "a → ∞", "영원히 팽창한다");
     }
 
-    plot.setAttribute("aria-label", "시간에 따른 척도 인자 a의 그래프. 물질 " + u.m.toFixed(3) + ", 복사 " + u.r.toFixed(3) +
-      ", 우주 상수 " + u.l.toFixed(3) + "인 우주. " + said.join(", ") + ". 좌우 화살표 키로 시점을 옮겨 값을 읽을 수 있다.");
+    plot.setAttribute("aria-label", "시간에 따른 scale factor a의 그래프. matter " + u.m.toFixed(3) + ", radiation " + u.r.toFixed(3) +
+      ", cosmological constant " + u.l.toFixed(3) + "인 우주. " + said.join(", ") + ". 좌우 화살표 키로 시점을 옮겨 값을 읽을 수 있다.");
   }
 
   function tell() {
