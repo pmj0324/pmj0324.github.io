@@ -1,0 +1,20 @@
+<figure class="lab" id="fm-marginal">
+  <div class="lab-presets" role="group" aria-label="무엇을 그릴지">
+    <button type="button" data-view="conditional">conditional path</button>
+    <button type="button" data-view="marginal">marginal trajectory</button>
+    <button type="button" data-view="both">둘 다</button>
+  </div>
+  <div class="lab-plot" role="img" aria-label="t와 x의 평면에 그린 marginal probability path와 그 위의 경로" style="cursor: default"></div>
+  <div class="lab-controls">
+    <label class="lab-control"><span class="lab-name" data-tex="w">w</span><input type="range" min="5" max="95" step="1" value="30" data-in="w" aria-label="target의 왼쪽 mode가 차지하는 weight w"><output data-out="w">0.30</output></label>
+  </div>
+  <div class="lab-facts">
+    <p><span class="lab-math" data-fact="cross"></span><span class="lab-gloss" data-gloss="cross"></span></p>
+    <p><span class="lab-math" data-fact="flow"></span><span class="lab-gloss" data-gloss="flow"></span></p>
+    <p><span class="lab-math" data-fact="mass"></span><span class="lab-gloss" data-gloss="mass"></span></p>
+    <p><span class="lab-math" data-fact="mean"></span><span class="lab-gloss" data-gloss="mean"></span></p>
+  </div>
+  <figcaption>그림 2. 1차원에서의 marginalization trick. source는 N(0, 1)이고 target은 −2와 1.5에 놓인 Gaussian 두 개의 mixture이며, w는 왼쪽 mode의 weight다. 파란 바탕은 식 (9)의 marginal probability path이다. 점선은 X<sub>0</sub>과 X<sub>1</sub>을 따로 뽑아 이은 conditional path 36개이고, 실선은 같은 출발점에서 식 (12)의 marginal velocity를 따라간 trajectory다. 슬라이더의 눈금은 본문의 검산에서 쓴 w = 0.3이다.</figcaption>
+  <noscript><p class="lab-off">이 그림은 자바스크립트를 켜야 보인다.</p></noscript>
+</figure>
+<script src="{{ '/blog/assets/js/fm-marginal.js' | relative_url }}?v=2" defer></script>

@@ -688,6 +688,12 @@ a.tag:hover { background: var(--ink); color: var(--bg); }
 .lab figcaption { border-top: 1px solid var(--line); color: var(--muted); font-size: 13.6px; line-height: 1.65; margin-top: 16px; padding-top: 12px; }
 .lab:not(.is-ready) .lab-facts { visibility: hidden; }
 .lab-off { color: var(--muted); font-size: 13.6px; }
+/* A figure cut from a paper or a repository: the image on its own white
+   ground, and where it came from in the caption. */
+.post-body .shot img { background: #fff; margin: 0 auto; width: 100%; }
+.post-body .shot.is-narrow img { max-width: 560px; }
+[data-theme="dark"] .post-body .shot img { filter: brightness(.9); }
+.shot figcaption a { border-bottom: 1px dotted var(--dot); color: inherit; }
 
 /* Contents beside the post: a rail, and a blue marker that slides to the
    part being read. */

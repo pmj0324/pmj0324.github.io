@@ -1,0 +1,20 @@
+<figure class="lab" id="fm-sampler">
+  <div class="lab-presets" role="group" aria-label="scheduler">
+    <button type="button" data-schedule="condot">CondOT</button>
+    <button type="button" data-schedule="cosine">cosine</button>
+  </div>
+  <div class="lab-plot" role="img" aria-label="N(0, I)에서 여덟 개의 Gaussian으로 가는 입자의 2차원 분포" style="cursor: default"></div>
+  <div class="lab-controls">
+    <label class="lab-control"><span class="lab-name" data-tex="N">N</span><input type="range" min="0" max="10" step="1" value="5" data-in="N" aria-label="Euler step의 수 N. 1에서 64까지"><output data-out="N">8</output></label>
+    <label class="lab-control"><span class="lab-name" data-tex="t">t</span><input type="range" min="0" max="200" step="1" value="200" data-in="t" aria-label="시간 t. 0이 source이고 1이 target이다"><output data-out="t">1.00</output></label>
+  </div>
+  <div class="lab-facts">
+    <p><span class="lab-math" data-fact="miss"></span><span class="lab-gloss" data-gloss="miss"></span></p>
+    <p><span class="lab-math" data-fact="home"></span><span class="lab-gloss" data-gloss="home"></span></p>
+    <p><span class="lab-math" data-fact="bend"></span><span class="lab-gloss" data-gloss="bend"></span></p>
+    <p><span class="lab-math" data-fact="step"></span><span class="lab-gloss" data-gloss="step"></span></p>
+  </div>
+  <figcaption>그림 4. 2차원에서의 sampling. N(0, I)에서 뽑은 입자 700개를 식 (33)의 Euler step N개로 옮겼다. target은 원 위에 놓인 Gaussian 여덟 개이고 원이 각 mode의 3σ이며, velocity는 학습한 것이 아니라 식 (28)을 그대로 계산한 정확한 marginal velocity다. 파란 선은 입자 48개가 지나온 길이다. N의 눈금은 8이다.</figcaption>
+  <noscript><p class="lab-off">이 그림은 자바스크립트를 켜야 보인다.</p></noscript>
+</figure>
+<script src="{{ '/blog/assets/js/fm-sampler.js' | relative_url }}?v=1" defer></script>
