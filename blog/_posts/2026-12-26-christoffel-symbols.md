@@ -8,12 +8,23 @@ math: true
 
 [Friedmann equation]({% post_url 2026-12-25-friedmann-equation %})을 끌어낼 때 Christoffel symbol은 결과만 적고 넘어갔다. 여기서는 그 계산을 처음부터 한다. Christoffel symbol이 무엇이고 metric에서 어떻게 나오는지 본 다음, sphere에서 한 번 연습하고, 팽창하는 우주의 metric에서 0이 아닌 component 열세 개를 모두 구한다. 마지막에는 그 결과만으로 빛의 파장이 우주와 함께 늘어난다는 것을 보인다.
 
-약속은 Friedmann equation 글과 같다.
+## 전체 그림
 
-- metric signature는 $$(-,+,+,+)$$이고 coordinate는 $$x^\mu = (ct, r, \theta, \phi)$$이다.
-- Greek index는 0부터 3까지, Latin index는 공간인 1부터 3까지 달린다.
-- 위와 아래에 같은 index가 나오면 그 index에 대해 더한다. 더하지 않는 곳은 따로 말한다.
-- 문자 위의 점은 $$t$$로 미분했다는 뜻이고 $$\partial_0 = c^{-1}\,\partial/\partial t$$이다.
+계산을 시작하기 전에, 앞으로 나올 것들이 서로 어떤 관계인지부터 쭉 이야기해 두려고 한다.
+
+휘어진 공간이나 휘어진 coordinate에서는 자리마다 basis vector가 달라서, vector를 미분하려면 component가 변한 것뿐 아니라 basis vector가 변한 것도 같이 세어야 한다. 이 basis vector의 변화를 적은 계수가 Christoffel symbol이고, 그것을 넣어서 고친 미분이 covariant derivative이다. 그런데 Christoffel symbol은 따로 주어지는 것이 아니라 metric에서 나온다. symmetric하다는 것과 metric을 보존한다는 두 조건을 걸면 metric의 1차 미분만으로 하나로 정해지기 때문이다. 결국 metric만 알면 나머지는 전부 계산이라고 봐도 무관하고, 이 글이 하는 일도 그 계산을 FLRW metric에 대해 끝까지 해보는 것이다.
+
+| 무엇 | 어디서 나오는가 | 식 |
+|---|---|---|
+| Christoffel symbol의 정의 | basis vector가 자리에 따라 변한 양 | (2) |
+| covariant derivative | component의 변화에 basis의 변화를 더한 것 | (3) |
+| metric으로 쓴 공식 | symmetric하고 metric을 보존한다는 조건 | (6) |
+| FLRW metric에서의 component 열세 개 | 식 (6)에 metric을 넣은 것 | (11)~(17) |
+| momentum과 redshift | geodesic equation에 그 component를 넣은 것 | (18)~(21) |
+
+표의 마지막 줄이 이 계산을 하는 이유이다. Christoffel symbol은 geodesic equation을 통해서 입자와 빛이 어떻게 움직이는지를 정하고, FLRW metric에서는 그 결과가 momentum이 scale factor에 반비례해서 줄어든다는 것, 곧 redshift이다.
+
+표기는 Friedmann equation 글과 같다. metric signature는 $$(-,+,+,+)$$이고 coordinate는 $$x^\mu = (ct, r, \theta, \phi)$$이며, Greek index는 0부터 3까지, Latin index는 공간인 1부터 3까지 달린다. 위와 아래에 같은 index가 나오면 그 index에 대해 더하는데, 더하지 않는 곳은 따로 말한다. 문자 위의 점은 $$t$$로 미분했다는 뜻이고 $$\partial_0 = c^{-1}\,\partial/\partial t$$이다.
 
 ## Vector를 미분한다는 것
 
@@ -33,10 +44,14 @@ $$
 
 index 셋의 뜻은 이렇다. 아래의 $$\mu$$ 방향으로 움직일 때, 아래의 $$\nu$$번째 basis vector가 변한 양의, 위의 $$\lambda$$번째 component이다. 식 (2)를 식 (1)에 넣고 index 이름을 정리하면 component만으로 쓴 미분이 된다. 이것을 **covariant derivative**라고 한다.
 
+<div class="box" markdown="1">
+
 $$
 \nabla_\mu V^\nu = \partial_\mu V^\nu + \Gamma^\nu_{\mu\lambda}\,V^\lambda
 \tag{3}
 $$
+
+</div>
 
 lower index를 가진 component에서는 부호가 반대다. scalar $$V^\nu \omega_\nu$$의 미분에는 Christoffel symbol이 없어야 하기 때문이다.
 
@@ -81,10 +96,14 @@ $$
 
 양변에 inverse metric $$g^{\rho\lambda}$$를 곱해서 왼쪽의 metric을 없애면 Christoffel symbol이 metric의 미분으로 정해진다.
 
+<div class="box" markdown="1">
+
 $$
 \Gamma^\rho_{\mu\nu} = \frac{1}{2}\,g^{\rho\lambda} \left( \partial_\mu g_{\lambda\nu} + \partial_\nu g_{\lambda\mu} - \partial_\lambda g_{\mu\nu} \right)
 \tag{6}
 $$
+
+</div>
 
 4차원에서 upper index는 네 가지이고, symmetric한 lower index 쌍은 열 가지다. 독립인 component는 모두 40개다.
 
@@ -209,10 +228,14 @@ Friedmann equation 글의 식 (9), (10), (11)은 이 열세 개를 세 묶음으
 
 Christoffel symbol이 바로 쓰이는 곳이 geodesic이다. 힘을 받지 않는 입자는 자기 속도 vector를 parallel transport하면서 움직이고, 그 경로 $$x^\mu(\lambda)$$는 다음 식을 따른다.
 
+<div class="box" markdown="1">
+
 $$
 \frac{d^2 x^\mu}{d\lambda^2} + \Gamma^\mu_{\nu\rho}\,\frac{dx^\nu}{d\lambda}\,\frac{dx^\rho}{d\lambda} = 0
 \tag{18}
 $$
+
+</div>
 
 이 식에 위에서 구한 component를 넣으면 두 가지를 바로 알 수 있다.
 
@@ -240,10 +263,14 @@ $$
 
 빛의 momentum은 파장에 반비례하므로, 빛의 파장은 $$a$$에 비례해서 늘어난다. scale factor가 $$a$$일 때 나온 빛을 오늘 받으면 파장은 $$1/a$$배가 되어 있다. 이것이 cosmological redshift다. 받은 파장을 $$\lambda_{\mathrm{obs}}$$, 나올 때의 파장을 $$\lambda_{\mathrm{emit}}$$이라고 쓰면 redshift $$z$$는 다음과 같다.
 
+<div class="box" markdown="1">
+
 $$
 1 + z \equiv \frac{\lambda_{\mathrm{obs}}}{\lambda_{\mathrm{emit}}} = \frac{1}{a}
 \tag{21}
 $$
+
+</div>
 
 radiation의 density가 $$a^{-4}$$으로 줄어드는 것도 여기서 읽을 수 있다. 광자의 number density가 $$a^{-3}$$으로 줄고, 광자 하나의 energy가 식 (20)에 따라 $$a^{-1}$$으로 줄기 때문이다.
 

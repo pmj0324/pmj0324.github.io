@@ -11,7 +11,23 @@ math: true
 
 미리 밝혀 둘 것이 있다. MUSIC은 두 가지가 있다. Hahn과 Abel의 2011년 논문에 해당하는 원래 판은 version 1.53이고 Bitbucket의 `ohahn/music`에 있다. GitHub의 `cosmo-sims/MUSIC`은 지금 version 2이고 growth factor를 구하는 방법과 radiation을 다루는 방법, 소스 안의 이름이 다르다. 이 글은 원래 판의 소스와 manual을 읽고 썼다. 설정 파일의 key는 두 판이 거의 같지만 결과가 완전히 같지는 않다. 그리고 이 글에는 MUSIC을 실제로 돌린 결과가 없다. 아래에 인용한 code와 문장은 모두 소스에서 옮긴 것이고, 숫자는 그 식을 직접 계산한 것이다.
 
-약속은 앞의 두 편과 같다. 식을 가리킬 때는 "1편의 식 (21)"처럼 어느 글의 것인지 적는다.
+## 전체 그림
+
+소스를 읽기 전에, 이 글에 나올 것들이 서로 어떤 관계인지부터 쭉 이야기해 두려고 한다.
+
+MUSIC이 하는 일의 순서는 앞의 두 편과 같다. white noise를 뽑고, transfer function으로 density field를 만들고, Poisson equation을 풀어서 displacement와 속도를 구한 뒤 파일로 쓴다. 그래서 글의 앞쪽 절반은 1편과 2편의 식이 MUSIC의 소스 어디에 있는지를 하나씩 맞춰 보는 일이다. 뒤쪽 절반은 같은 seed에서 DMO와 baryon을 넣은 IC가 어디서 갈리는지인데, 갈리는 자리를 미리 표로 적으면 다음과 같다.
+
+| | DMO | baryon을 넣은 경우 |
+|---|---|---|
+| 입자 | matter 전체를 나타내는 한 종류 | dark matter와 gas, 두 종류 |
+| 입자의 질량 | $$\Omega_m$$ 전체, 2편의 식 (41) | $$\Omega_m - \Omega_b$$와 $$\Omega_b$$로 나눈다, 식 (10) |
+| transfer function | total matter의 것 하나 | 종류마다 다른 것 |
+| 입자를 놓는 자리 | grid | gas는 cell의 절반만큼 어긋난 grid, 식 (11) |
+| 더 필요한 숫자 | 없다 | gas의 internal energy, 식 (9) |
+
+여기서 가장 헷갈리기 쉬운 것은 DMO가 baryon이 없는 우주가 아니라는 점이다. DMO에서도 baryon은 power spectrum의 모양과 입자의 질량에 그대로 들어 있고, 다만 dark matter와 구분하지 않을 뿐이다. baryon을 따로 넣어야 하는 이유는 IC를 만드는 시각에 두 fluid의 요동이 서로 다르기 때문인데, 그 차이가 어떻게 변하는지가 식 (6)이다.
+
+표기는 앞의 두 편과 같고, 식을 가리킬 때는 "1편의 식 (21)"처럼 어느 글의 것인지 적는다.
 
 ## MUSIC이 하는 일
 
@@ -229,10 +245,14 @@ $$
 
 matter era에는 둘째 항이 $$a^{-1/2}$$로 줄어든다. 그러므로 두 fluid의 차이는 없어지지 않고 일정한 값 $$A$$로 남는다. 그 사이 $$\delta_m$$은 $$D$$에 비례해서 자라므로 상대적인 차이가 줄어든다.
 
+<div class="box" markdown="1">
+
 $$
 \frac{\delta_b - \delta_c}{\delta_m} \propto \frac{1}{D(a)}
 \tag{6}
 $$
+
+</div>
 
 baryon이 dark matter를 따라잡는다는 말의 정확한 뜻이 이것이다. 차이가 줄어드는 것이 아니고, 차이는 그대로인데 전체가 커져서 차이가 눈에 띄지 않게 된다. 그리고 따라잡는 속도는 $$1/D$$로 느리다.
 
@@ -278,10 +298,14 @@ const double Tini  = astart<adec? Tcmb0/astart : Tcmb0/astart/astart*adec;
 
 온도는 specific internal energy로 바꿔서 쓴다. $$\mu$$는 mean molecular weight이고 helium의 질량 비율을 $$Y$$라고 하면 neutral gas에서 $$\mu = 4/(1 + 3(1 - Y))$$이다.
 
+<div class="box" markdown="1">
+
 $$
 u = \frac{k_B\,T_{\rm gas}}{(\gamma - 1)\,\mu\,m_p}
 \tag{9}
 $$
+
+</div>
 
 여기의 $$z_{\rm dec}$$는 식 (7)의 $$z_d$$와 다른 시각이다. $$z_d$$는 baryon의 운동이 photon에서 풀린 때이고 $$z_{\rm dec}$$는 gas의 온도가 CMB에서 풀린 때다. 이 글의 cosmology에서는 $$1 + z_{\rm dec} = 161$$이다. $$z = 49$$에서 시작하면 $$T_{\rm gas} = 42\,\mathrm{K}$$로 그때의 CMB 온도 136 K보다 한참 낮고, $$Y = 0.248$$, $$\gamma = 5/3$$일 때 $$\mu = 1.23$$, $$u = 0.43\ (\mathrm{km/s})^2$$이다. 모든 gas 입자가 같은 값으로 시작한다.
 
@@ -298,12 +322,16 @@ header_.mass[0] = (omegab_) * rhoc * pow(header_.BoxSize,3.)/pow(2,3*levelmax_);
 header_.mass[1] = (header_.Omega0-omegab_) * rhoc * pow(header_.BoxSize,3.)/pow(2,3*levelmax_);
 ```
 
+<div class="box" markdown="1">
+
 $$
 m_{\rm gas} = \Omega_b\,\rho_{\rm crit}\,\frac{L^3}{N^3},
 \qquad
 m_{\rm dm} = (\Omega_m - \Omega_b)\,\rho_{\rm crit}\,\frac{L^3}{N^3}
 \tag{10}
 $$
+
+</div>
 
 gas 입자의 수는 dark matter 입자의 수와 같다. 그러므로 입자는 모두 $$2N^3$$개가 된다. 같은 box로 견주면 다음과 같다.
 

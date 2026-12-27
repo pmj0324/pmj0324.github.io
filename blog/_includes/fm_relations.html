@@ -1,0 +1,40 @@
+<figure class="lab" id="fm-relations">
+  <div class="lab-plot" role="img" aria-label="flow, velocity field, probability path의 관계. 위 줄은 marginal, 아래 줄은 conditional이다. 아래 줄에서는 conditional flow를 미분하면 conditional velocity가 되고 그것이 conditional path를 generate한다. conditional path를 q로 평균하면 marginal path, conditional velocity를 posterior로 평균하면 marginal velocity가 된다. marginal velocity로 ODE를 풀면 marginal flow가 된다. flow끼리를 직접 잇는 식은 없다." style="cursor: default; min-height: 0">
+    <svg viewBox="0 0 672 222" style="width: 100%" aria-hidden="true">
+      <defs><marker id="fm-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="lab-head" d="M0 .6L8 4L0 7.4z"/></marker></defs>
+      <text class="lab-label" x="150" y="14" text-anchor="middle">flow</text>
+      <text class="lab-label" x="372" y="14" text-anchor="middle">velocity field</text>
+      <text class="lab-label" x="590" y="14" text-anchor="middle">probability path</text>
+      <text class="lab-label" x="0" y="74" text-anchor="start">marginal</text>
+      <text class="lab-sub" x="0" y="91" text-anchor="start">분포 전체</text>
+      <text class="lab-label" x="0" y="188" text-anchor="start">conditional</text>
+      <text class="lab-sub" x="0" y="205" text-anchor="start">data 하나를 고정</text>
+      <text class="lab-node" x="150" y="82" text-anchor="middle"><tspan>ψ</tspan><tspan dy="5" font-size="12.5">t</tspan><tspan dy="-5" class="r">(</tspan><tspan>x</tspan><tspan class="r">)</tspan></text>
+      <text class="lab-node" x="372" y="82" text-anchor="middle"><tspan>u</tspan><tspan dy="5" font-size="12.5">t</tspan><tspan dy="-5" class="r">(</tspan><tspan>x</tspan><tspan class="r">)</tspan></text>
+      <text class="lab-node" x="590" y="82" text-anchor="middle"><tspan>p</tspan><tspan dy="5" font-size="12.5">t</tspan><tspan dy="-5" class="r">(</tspan><tspan>x</tspan><tspan class="r">)</tspan></text>
+      <text class="lab-node" x="150" y="196" text-anchor="middle"><tspan>ψ</tspan><tspan dy="5" font-size="12.5">t</tspan><tspan dy="-5" class="r">(</tspan><tspan>x</tspan><tspan dy="5" font-size="12.5" class="r">0</tspan><tspan dy="-5" class="r"> | </tspan><tspan>x</tspan><tspan dy="5" font-size="12.5" class="r">1</tspan><tspan dy="-5" class="r">)</tspan></text>
+      <text class="lab-node" x="372" y="196" text-anchor="middle"><tspan>u</tspan><tspan dy="5" font-size="12.5">t</tspan><tspan dy="-5" class="r">(</tspan><tspan>x</tspan><tspan class="r"> | </tspan><tspan>x</tspan><tspan dy="5" font-size="12.5" class="r">1</tspan><tspan dy="-5" class="r">)</tspan></text>
+      <text class="lab-node" x="590" y="196" text-anchor="middle"><tspan>p</tspan><tspan dy="5" font-size="12.5">t|1</tspan><tspan dy="-5" class="r">(</tspan><tspan>x</tspan><tspan class="r"> | </tspan><tspan>x</tspan><tspan dy="5" font-size="12.5" class="r">1</tspan><tspan dy="-5" class="r">)</tspan></text>
+      <path class="lab-arrow" d="M336 76H188" marker-end="url(#fm-head)"/>
+      <text class="lab-sub" x="262.0" y="67" text-anchor="middle">ODE를 푼다</text>
+      <text class="lab-sub" x="262.0" y="93" text-anchor="middle">식 (1)</text>
+      <path class="lab-arrow" d="M408 76H552" marker-end="url(#fm-head)"/>
+      <text class="lab-sub" x="481.0" y="67" text-anchor="middle">generate</text>
+      <text class="lab-sub" x="481.0" y="93" text-anchor="middle">continuity equation, 식 (5)</text>
+      <path class="lab-arrow" d="M206 190H320" marker-end="url(#fm-head)"/>
+      <text class="lab-sub" x="263.0" y="181" text-anchor="middle">t로 미분</text>
+      <text class="lab-sub" x="263.0" y="207" text-anchor="middle">식 (11)</text>
+      <path class="lab-arrow" d="M424 190H528" marker-end="url(#fm-head)"/>
+      <text class="lab-sub" x="476.0" y="181" text-anchor="middle">generate</text>
+      <path class="lab-arrow is-none" d="M150 172V96"/>
+      <text class="lab-sub" x="160" y="138.0" text-anchor="start">직접 잇는 식은 없다</text>
+      <path class="lab-arrow" d="M372 172V96" marker-end="url(#fm-head)"/>
+      <text class="lab-sub" x="382" y="130.0" text-anchor="start">posterior로 평균</text>
+      <text class="lab-sub" x="382" y="147.0" text-anchor="start">식 (12)</text>
+      <path class="lab-arrow" d="M590 172V96" marker-end="url(#fm-head)"/>
+      <text class="lab-sub" x="600" y="130.0" text-anchor="start">q로 평균</text>
+      <text class="lab-sub" x="600" y="147.0" text-anchor="start">식 (9)</text>
+    </svg>
+  </div>
+  <figcaption>그림 2. Flow, velocity field, probability path 사이의 관계. 화살표는 출발하는 쪽을 알면 도착하는 쪽을 얻을 수 있다는 뜻이다. Lipman et al., <i>Flow Matching Guide and Code</i> (<a href="https://arxiv.org/abs/2412.06264">arXiv:2412.06264</a>)의 Figure 9가 정리한 관계를 이 글의 표기와 식 번호로 다시 그렸다.</figcaption>
+</figure>

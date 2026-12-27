@@ -13,21 +13,38 @@ math: true
 
 이 글에서는 그 식을 그냥 받아들이지 않고 처음부터 끌어내 본다. 출발점은 Einstein field equation이다. 여기에 homogeneous하고 isotropic한 우주의 metric을 넣고 Christoffel symbol과 Ricci tensor를 하나씩 계산하면 Friedmann equation 두 개가 남는다. 그 식을 풀어서 처음의 그 그래프를 직접 그리고 우주의 나이와 거리를 구하는 일은 [application 편]({% post_url 2026-12-26-friedmann-application %})에서 한다.
 
-계산에 쓰는 약속은 다음과 같다.
+## 전체 그림
 
-- metric signature는 $$(-,+,+,+)$$로 둔다.
-- coordinate는 $$x^\mu = (ct, r, \theta, \phi)$$이다. Greek index는 0부터 3까지, Latin index는 공간인 1부터 3까지 달린다.
-- 위와 아래에 같은 index가 나오면 그 index에 대해 더한다.
-- 문자 위의 점은 $$t$$로 미분했다는 뜻이다. $$x^0 = ct$$이므로 $$\partial_0 = c^{-1}\,\partial/\partial t$$이다.
+유도를 시작하기 전에, 앞으로 나올 것들이 서로 어떤 관계인지부터 쭉 이야기해 두려고 한다. 계산이 길어서 중간에 길을 잃기 쉬운데, 그럴 때마다 여기로 돌아오면 된다.
+
+Einstein field equation은 왼쪽에 spacetime의 curvature를, 오른쪽에 그 안에 들어 있는 matter와 energy를 놓고 둘이 같다고 말하는 식이다. 그래서 할 일은 양쪽을 각각 우주에 맞게 적은 다음 같다고 놓는 것이 전부라고 봐도 무관하다. 왼쪽은 metric 하나에서 모두 나온다. cosmological principle이 metric의 모양을 scale factor $$a(t)$$와 curvature $$k$$만 남기고 정해 주는데 이것이 FLRW metric이고, 그 metric을 미분하면 Christoffel symbol이, Christoffel symbol을 다시 미분하면 Ricci tensor가, 그것을 metric과 묶으면 Einstein tensor가 나온다. 오른쪽은 같은 대칭 때문에 density $$\rho$$와 pressure $$p$$만으로 정해지는 perfect fluid가 된다. 순서대로 적으면 다음과 같다.
+
+| 단계 | 들어가는 것 | 나오는 것 |
+|---|---|---|
+| FLRW metric | cosmological principle | metric $$g_{\mu\nu}$$, 식 (5)~(7) |
+| Christoffel symbol | metric의 1차 미분 | 식 (9)~(11) |
+| Ricci tensor | Christoffel symbol의 미분과 곱 | 식 (12)~(14) |
+| Einstein tensor | Ricci tensor와 metric | field equation의 왼쪽, 식 (15)~(16) |
+| perfect fluid | 같은 대칭 | field equation의 오른쪽, 식 (17)~(18) |
+| Friedmann equation | field equation의 component | 식 (19), 식 (21) |
+| fluid equation | energy-momentum conservation | 식 (23) |
+
+이렇게 양쪽을 다 적고 나면 field equation의 time component가 첫 번째 Friedmann equation을, spatial component가 acceleration equation을 준다. 여기에 energy-momentum conservation에서 나오는 fluid equation까지 더하면 식이 셋이 되는데, 사실 셋이 모두 독립인 것은 아니고 둘에서 나머지 하나가 나온다.
+
+계산에는 metric signature $$(-,+,+,+)$$와 coordinate $$x^\mu = (ct, r, \theta, \phi)$$를 쓴다. Greek index는 0부터 3까지, Latin index는 공간인 1부터 3까지 달리고, 위와 아래에 같은 index가 나오면 그 index에 대해 더한다. 문자 위의 점은 $$t$$로 미분했다는 뜻인데, $$x^0 = ct$$이므로 $$\partial_0 = c^{-1}\,\partial/\partial t$$라는 점만 주의하면 된다.
 
 ## Einstein field equation
 
 general relativity에서 spacetime의 모양과 그 안에 든 matter는 다음 식으로 묶여 있다.
 
+<div class="box" markdown="1">
+
 $$
 G_{\mu\nu} + \Lambda g_{\mu\nu} = \frac{8\pi G}{c^4}\,T_{\mu\nu}
 \tag{1}
 $$
+
+</div>
 
 왼쪽은 기하다. metric $$g_{\mu\nu}$$와 cosmological constant $$\Lambda$$, 그리고 metric을 두 번 미분해서 만드는 Einstein tensor $$G_{\mu\nu}$$가 있다. 오른쪽의 $$T_{\mu\nu}$$는 energy-momentum tensor로, matter와 energy가 어디에 얼마나 있는지를 담는다. metric에서 Einstein tensor까지는 세 단계를 거친다.
 
@@ -189,10 +206,14 @@ $$
 
 정리하면 **첫 번째 Friedmann equation**이다.
 
+<div class="box" markdown="1">
+
 $$
 H^2 \equiv \left( \frac{\dot{a}}{a} \right)^2 = \frac{8\pi G}{3}\,\rho - \frac{k c^2}{a^2} + \frac{\Lambda c^2}{3}
 \tag{19}
 $$
+
+</div>
 
 expansion rate $$H$$를 Hubble parameter라고 부르고, 오늘의 값이 Hubble constant $$H_0$$다. spatial component에는 식 (16)과 (18)이 들어간다. 양변에 공통인 $$\gamma_{ij}$$를 떼면 식 하나가 된다.
 
@@ -209,10 +230,14 @@ $$
 
 여기서 식 (19)를 빼서 $$\dot{a}^2$$과 $$k$$를 없애면 **두 번째 Friedmann equation**, 곧 acceleration equation이 된다.
 
+<div class="box" markdown="1">
+
 $$
 \frac{\ddot{a}}{a} = -\frac{4\pi G}{3} \left( \rho + \frac{3p}{c^2} \right) + \frac{\Lambda c^2}{3}
 \tag{21}
 $$
+
+</div>
 
 열 개였던 식이 두 개가 되었다. 시간과 공간이 섞인 component는 양변이 모두 0이고, spatial component 여섯 개는 전부 식 (20) 하나와 같기 때문이다.
 
@@ -235,10 +260,14 @@ $$
 
 이것이 0이어야 하므로 **fluid equation**을 얻는다. continuity equation이라고도 한다.
 
+<div class="box" markdown="1">
+
 $$
 \dot{\rho} + 3H \left( \rho + \frac{p}{c^2} \right) = 0
 \tag{23}
 $$
+
+</div>
 
 양변에 $$c^2 a^3$$을 곱하면 $$d(\rho c^2 a^3) = -p\,d(a^3)$$이 된다. 부피 $$a^3$$ 안의 energy가 팽창하면서 한 일만큼 줄어든다는 뜻이고, thermodynamics 제1법칙과 같은 모양이다.
 

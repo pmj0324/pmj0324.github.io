@@ -13,13 +13,23 @@ N-body simulation은 입자의 위치와 속도를 받아서 시작한다. 그 �
 - 2편: [Zel'dovich approximation과 2LPT]({% post_url 2026-12-26-ic-lagrangian-perturbation %})로 density field를 입자의 위치와 속도로 바꾼다.
 - 3편: [MUSIC]({% post_url 2026-12-26-ic-music-dmo-baryon %})이 같은 일을 어떻게 하는지, dark matter only(DMO)와 baryon을 넣은 경우가 어디서 갈리는지 본다.
 
-약속은 다음과 같다.
+## 전체 그림
 
-- 길이는 $$h^{-1}\,\mathrm{Mpc}$$, wavenumber는 $$h\,\mathrm{Mpc}^{-1}$$로 잰다. 여기서 $$h = H_0 / (100\ \mathrm{km\,s^{-1}\,Mpc^{-1}})$$이다.
-- box는 한 변이 $$L$$인 정육면체이고 부피는 $$V = L^3$$이다. 한 변을 $$N$$개의 cell로 나누면 cell의 크기는 $$\Delta = L/N$$이다.
-- density contrast는 $$\delta(\mathbf{x}) = \rho(\mathbf{x})/\bar\rho - 1$$이다. $$\mathbf{x}$$는 comoving coordinate이다.
-- $$\langle\,\cdot\,\rangle$$는 ensemble average, 곧 같은 통계를 가진 우주를 아주 많이 만들어서 낸 평균이다.
-- cosmology는 flat ΛCDM이고 숫자는 Planck 2018의 값을 쓴다. $$h = 0.674$$, $$\Omega_m = 0.315$$, $$\Omega_b = 0.0493$$, $$n_s = 0.965$$, $$\sigma_8 = 0.811$$이다.
+식을 적기 전에, 이 글에 나올 것들이 서로 어떤 관계인지부터 쭉 이야기해 두려고 한다.
+
+초기 우주의 density contrast는 Gaussian random field이고, 이런 field의 통계는 power spectrum $$P(k)$$ 하나로 모두 정해진다. 그러므로 IC를 만든다는 것은 결국 주어진 power spectrum을 가진 field를 하나 뽑는 일이다. 방법은 생각보다 단순해서, cell마다 독립인 Gaussian random number인 white noise를 뽑고 Fourier space에서 mode마다 power spectrum의 제곱근을 곱하면 된다. 다만 이 한 줄을 실제 code로 옮기려면 두 가지를 정확히 알아야 한다. 하나는 무한한 공간에서 정의한 power spectrum을 유한한 box와 grid로 옮길 때 붙는 factor이고, 다른 하나는 넣어 줄 power spectrum 자체를 어떻게 정하는지이다.
+
+| 단계 | 하는 일 | 식 |
+|---|---|---|
+| 통계를 정한다 | two-point function과 power spectrum의 정의 | (1), (7) |
+| 연속에서 box로 | mode 하나의 variance | (14) |
+| box에서 grid로 | FFT의 convention으로 옮기기 | (19) |
+| field를 뽑는다 | white noise에 power spectrum의 제곱근을 곱하기 | (21) |
+| power spectrum을 정한다 | primordial spectrum, transfer function, growth factor | (26), (34), (35) |
+
+표의 위쪽 네 줄은 power spectrum이 무엇이든 성립하는 이야기이고, 마지막 줄에서 비로소 cosmology가 들어온다. inflation이 준 primordial spectrum에 transfer function과 growth factor를 곱한 것이 linear power spectrum인데, 진폭은 $$\sigma_8$$로 맞추고 시작 redshift로는 growth factor로 되돌린다. 이렇게 만든 density field가 2편에서 입자의 displacement가 된다.
+
+단위와 기호는 이렇게 쓴다. 길이는 $$h^{-1}\,\mathrm{Mpc}$$, wavenumber는 $$h\,\mathrm{Mpc}^{-1}$$로 재고 여기서 $$h = H_0 / (100\ \mathrm{km\,s^{-1}\,Mpc^{-1}})$$이다. box는 한 변이 $$L$$인 정육면체이고 부피는 $$V = L^3$$이며, 한 변을 $$N$$개의 cell로 나누면 cell의 크기는 $$\Delta = L/N$$이다. density contrast는 comoving coordinate $$\mathbf{x}$$에서 $$\delta(\mathbf{x}) = \rho(\mathbf{x})/\bar\rho - 1$$이고, $$\langle\,\cdot\,\rangle$$는 ensemble average, 곧 같은 통계를 가진 우주를 아주 많이 만들어서 낸 평균이다. cosmology는 flat ΛCDM이고 숫자는 Planck 2018의 값인 $$h = 0.674$$, $$\Omega_m = 0.315$$, $$\Omega_b = 0.0493$$, $$n_s = 0.965$$, $$\sigma_8 = 0.811$$을 쓴다.
 
 ## 무엇을 만들어야 하는가
 
@@ -43,7 +53,7 @@ $$
 
 homogeneous하므로 우변은 $$\mathbf{x}$$에 의존하지 않고, isotropic하므로 $$\mathbf{r}$$의 방향에도 의존하지 않는다. 곧 $$\xi(\mathbf{r}) = \xi(r)$$이다.
 
-Fourier transform은 다음 약속으로 쓴다.
+Fourier transform은 다음과 같이 정의해서 쓴다.
 
 $$
 \delta(\mathbf{k}) = \int d^3x\;\delta(\mathbf{x})\,e^{-i\mathbf{k}\cdot\mathbf{x}},
@@ -84,10 +94,14 @@ P(k) = \int d^3r\;\xi(r)\,e^{-i\mathbf{k}\cdot\mathbf{r}}
 \tag{6}
 $$
 
+<div class="box" markdown="1">
+
 $$
 \langle \delta(\mathbf{k})\,\delta^*(\mathbf{k}') \rangle = (2\pi)^3\,\delta_{\rm D}(\mathbf{k} - \mathbf{k}')\,P(k)
 \tag{7}
 $$
+
+</div>
 
 식 (7)이 말하는 것은 두 가지다. 서로 다른 mode는 correlation이 없고, 같은 mode의 variance는 $$P(k)$$로 정해진다. real space에서는 가까운 두 점이 서로 얽혀 있어서 다루기 어렵지만 Fourier space에서는 mode가 하나씩 따로 논다. IC를 Fourier space에서 만드는 이유가 이것이다.
 
@@ -152,10 +166,14 @@ $$
 
 이것을 식 (7)에 넣으면 box에서 mode 하나의 variance가 나온다. IC를 만들 때 쓰는 식은 사실상 이것 하나다.
 
+<div class="box" markdown="1">
+
 $$
 \langle \lvert \delta_{\mathbf{k}} \rvert^2 \rangle = V\,P(k)
 \tag{14}
 $$
+
+</div>
 
 box에 넣으면서 잃는 것도 분명히 해 두자. 식 (9)의 variance는 box에서 합으로 바뀐다.
 
@@ -193,10 +211,14 @@ $$
 
 식 (18)을 식 (14)에 넣으면 FFT가 돌려주는 숫자의 variance가 나온다.
 
+<div class="box" markdown="1">
+
 $$
 \langle \lvert \hat\delta_{\mathbf{n}} \rvert^2 \rangle = \frac{N^6}{V}\,P(k_{\mathbf{n}}) = \frac{N^3}{\Delta^3}\,P(k_{\mathbf{n}})
 \tag{19}
 $$
+
+</div>
 
 IC를 만드는 code마다 앞에 붙는 factor가 다르게 보이는 것은 거의 모두 식 (17)의 약속을 어떻게 잡았는지의 차이다. 식 (14)에서 출발해서 자기가 쓰는 FFT의 약속으로 옮기면 틀릴 일이 없다.
 
@@ -221,10 +243,14 @@ $$
 
 식 (20)과 식 (19)를 견주면 할 일이 보인다. $$\hat w$$에 $$k$$에만 의존하는 실수를 곱해서 variance를 맞추면 된다.
 
+<div class="box" markdown="1">
+
 $$
 \hat\delta_{\mathbf{n}} = \hat w_{\mathbf{n}}\,\sqrt{\frac{N^3}{V}\,P(k_{\mathbf{n}})} = \hat w_{\mathbf{n}}\,\sqrt{\frac{P(k_{\mathbf{n}})}{\Delta^3}}
 \tag{21}
 $$
+
+</div>
 
 이 방법의 좋은 점은 세 가지다.
 
@@ -367,10 +393,14 @@ $$
 
 simulation은 오늘이 아니고 훨씬 앞선 시각 $$z_{\rm start}$$에서 시작한다. 요동이 아직 작아서 linear 이론을 믿을 수 있는 때여야 하기 때문이다. linear 이론에서는 모든 mode가 같은 비율로 자라므로 식 (26)에 따라 다음과 같다.
 
+<div class="box" markdown="1">
+
 $$
 P(k, z_{\rm start}) = \left[ \frac{D(z_{\rm start})}{D(0)} \right]^2 P_0(k)
 \tag{35}
 $$
+
+</div>
 
 growth factor는 2편에서 유도한다. matter와 cosmological constant만 있는 우주에서는 적분 하나로 쓸 수 있고, $$E(a) = H(a)/H_0$$라고 하면 다음과 같다.
 

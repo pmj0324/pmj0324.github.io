@@ -536,11 +536,13 @@ a.tag:hover { background: var(--ink); color: var(--bg); }
   letter-spacing: -.04em;
   line-height: 1.28;
   margin: 2.5em 0 .8em;
-  padding-top: 1.05em;
+  padding-top: 2.15em;
   position: relative;
 }
 /* The same numbers the home page gives each part of the post. */
-.post-body h2::before { color: var(--muted); content: counter(part, decimal-leading-zero); font-family: var(--mono); font-size: 11.5px; font-weight: 400; letter-spacing: 0; line-height: 1; position: absolute; right: 0; top: 10px; }
+.post-body h2::before { color: var(--ink); content: counter(part, decimal-leading-zero); font-family: var(--mono); font-size: 14px; font-weight: 600; left: 0; letter-spacing: 0; line-height: 1; position: absolute; top: 16px; }
+/* The rule over a section is drawn heavier for as far as its number runs. */
+.post-body h2::after { background: var(--ink); content: ""; height: 2px; left: 0; position: absolute; top: -1px; width: 28px; }
 .post-body h3 { font-size: 19px; font-weight: 700; letter-spacing: -.025em; line-height: 1.4; margin: 2.1em 0 .6em; }
 .post-body h4 { font-size: 16.5px; font-weight: 700; margin: 1.8em 0 .5em; }
 .post-body ul, .post-body ol { margin: 0 0 1.3em; padding-left: 1.3em; }
@@ -555,6 +557,13 @@ a.tag:hover { background: var(--ink); color: var(--bg); }
 .post-body mark { background: var(--accent-soft); color: inherit; padding: .08em .1em; }
 .post-body blockquote { border-left: 2px solid var(--ink); color: var(--ink); margin: 1.7em 0; padding: .1em 0 .1em 20px; }
 .post-body blockquote p:last-child { margin-bottom: 0; }
+/* A boxed result: a formula or a theorem worth finding again. */
+.post-body .box { border: 1px solid var(--ink); margin: 2em 0; padding: 16px 24px; }
+.post-body .box > :first-child { margin-top: 0; }
+.post-body .box > :last-child { margin-bottom: 0; }
+.post-body .box .katex-display { margin: 0; padding: .5em 0; }
+.post-body .box .katex-display + .katex-display, .post-body .box p + p > .katex-display { margin-top: .4em; }
+.post-body .box-name { color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .02em; margin-bottom: .5em; }
 .post-body hr { border: 0; border-top: 1px solid var(--line); margin: 2.6em 0; }
 .post-body img { display: block; height: auto; margin: 1.8em 0; }
 .post-body figcaption { color: var(--muted); font-size: 13.6px; margin-top: -1em; }
@@ -600,11 +609,11 @@ a.tag:hover { background: var(--ink); color: var(--bg); }
 
 /* Tables are set as in a paper: a rule above, a rule under the head, a rule
    below, and only hairlines between rows. */
-.post-body table { border-bottom: 1.5px solid var(--ink); border-collapse: collapse; border-top: 1.5px solid var(--ink); font-size: 15px; line-height: 1.55; margin: 2em 0; width: 100%; }
-.post-body th { border-bottom: 1px solid var(--ink); color: var(--ink); font-size: 13.5px; font-weight: 600; letter-spacing: -.005em; padding: 10px 24px 9px 0; text-align: left; white-space: nowrap; }
-.post-body td { border-top: 1px solid var(--line); padding: 10px 24px 10px 0; vertical-align: baseline; }
+.post-body table { border: 1px solid var(--ink); border-collapse: collapse; font-size: 15px; line-height: 1.55; margin: 2em 0; width: 100%; }
+.post-body th { border-bottom: 1px solid var(--ink); color: var(--ink); font-size: 13.5px; font-weight: 600; letter-spacing: -.005em; padding: 10px 14px 9px; text-align: left; white-space: nowrap; }
+.post-body td { border-top: 1px solid var(--line); padding: 10px 14px; vertical-align: baseline; }
+.post-body :is(th, td) + :is(th, td) { border-left: 1px solid var(--line); }
 .post-body tbody tr:first-child td { border-top: 0; }
-.post-body th:last-child, .post-body td:last-child { padding-right: 0; }
 .post-body td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
 
 /* Formulas. A post with `math: true` loads KaTeX, which draws what is written
@@ -627,7 +636,7 @@ a.tag:hover { background: var(--ink); color: var(--bg); }
 /* A figure the reader can work, drawn as on paper: two axes with ticks, grey
    curves named where they leave the plot, and the chosen curve in one blue.
    Under it, the three amounts that drive it and what follows from them. */
-.lab { --plot: var(--accent); margin: 2.4em 0 2.6em; }
+.lab { --plot: var(--accent); border: 1px solid var(--ink); margin: 2.4em 0 2.6em; padding: 20px 24px 16px; }
 /* The page's blue is a shade too light for a thin line on the dark surface. */
 [data-theme="dark"] .lab { --plot: #6f8dff; }
 .post-body .lab p { margin: 0; }
@@ -639,11 +648,19 @@ a.tag:hover { background: var(--ink); color: var(--bg); }
 .lab-plot svg { display: block; overflow: visible; }
 .lab-frame { fill: none; stroke: var(--soft); stroke-width: 1; }
 .lab-today { stroke: var(--dot); stroke-dasharray: 1 4; stroke-linecap: round; stroke-width: 1; }
-.lab-tick { fill: var(--soft); font-family: KaTeX_Main, "Times New Roman", serif; font-size: 13.5px; }
+.lab-tick { fill: var(--text); font-family: KaTeX_Main, "Times New Roman", serif; font-size: 14.5px; }
 .lab-axis { fill: var(--ink); font-family: KaTeX_Math, "Times New Roman", serif; font-size: 17px; font-style: italic; }
-.lab-label { fill: var(--muted); font-size: 12px; letter-spacing: -.01em; }
-.lab-sub { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.lab-label { fill: var(--text); font-size: 13px; letter-spacing: -.01em; }
+.lab-sub { fill: var(--soft); font-size: 12px; font-variant-numeric: tabular-nums; }
 .lab-rule { stroke: var(--ink); stroke-linecap: round; stroke-width: 1.5; }
+/* A diagram drawn by hand in a figure: mathematics set in the formulas' own
+   face, arrows between the terms, and a tint for a region. */
+.lab-node { fill: var(--ink); font-family: KaTeX_Math, "Times New Roman", serif; font-size: 19px; font-style: italic; letter-spacing: 0; }
+.lab-node .r, .lab-node.r { font-family: KaTeX_Main, "Times New Roman", serif; font-style: normal; }
+.lab-arrow { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.lab-arrow.is-none { stroke: var(--mark); stroke-dasharray: 1 5; stroke-linecap: round; }
+.lab-head { fill: var(--ink); }
+.lab-shade { fill: var(--accent-soft); }
 .lab-ref { fill: none; stroke: var(--mark); stroke-width: 1; }
 .lab-ref.is-dashed { stroke: var(--soft); stroke-dasharray: 5 4; stroke-width: 1.25; }
 .lab-line { fill: none; stroke: var(--plot); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
@@ -685,7 +702,7 @@ a.tag:hover { background: var(--ink); color: var(--bg); }
 .lab-facts p { align-items: baseline; column-gap: 14px; display: flex; line-height: 28px; min-width: 0; }
 .lab-math { color: var(--ink); flex: none; }
 .lab-gloss { color: var(--muted); font-size: 13.6px; }
-.lab figcaption { border-top: 1px solid var(--line); color: var(--muted); font-size: 13.6px; line-height: 1.65; margin-top: 16px; padding-top: 12px; }
+.lab figcaption { border-top: 1px solid var(--line); color: var(--soft); font-size: 13.6px; line-height: 1.65; margin-top: 16px; padding-top: 12px; }
 .lab:not(.is-ready) .lab-facts { visibility: hidden; }
 .lab-off { color: var(--muted); font-size: 13.6px; }
 /* A figure cut from a paper or a repository: the image on its own white
@@ -787,7 +804,7 @@ a.tag:hover { background: var(--ink); color: var(--bg); }
   .post-body h2 { font-size: 23px; }
   .lab-facts { grid-template-columns: minmax(0, 1fr); }
   .post-body table { display: block; font-size: 14.4px; overflow-x: auto; }
-  .post-body th, .post-body td { padding-right: 14px; }
+  .post-body th, .post-body td { padding-left: 11px; padding-right: 11px; }
   /* No room for a number at the edge: it follows its formula instead. */
   .post-body .katex-display > .katex > .katex-html > .katex-tag { margin-left: 1.4em; position: static; }
   .post-body div.highlighter-rouge, .post-body > pre { border-radius: 0; margin-left: calc(var(--pad) * -1); margin-right: calc(var(--pad) * -1); }

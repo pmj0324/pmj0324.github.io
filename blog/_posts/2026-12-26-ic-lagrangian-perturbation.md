@@ -9,13 +9,21 @@ math: true
 
 [1편]({% post_url 2026-12-26-ic-gaussian-random-field %})에서 만든 것은 grid 위의 density contrast다. N-body code가 받는 것은 입자의 위치와 속도이므로 이 둘 사이를 이어야 한다. 방법은 균일하게 놓은 입자를 조금씩 옮기는 것이고, 얼마나 옮길지를 정하는 이론이 Lagrangian perturbation theory다. 이 글에서는 그 1차인 Zel'dovich approximation과 2차인 2LPT를 운동 방정식에서 끌어낸다. 3편은 [MUSIC]({% post_url 2026-12-26-ic-music-dmo-baryon %})이다.
 
-약속은 1편과 같고, 몇 가지를 더한다.
+## 전체 그림
 
-- $$t$$는 cosmic time이고 문자 위의 점은 $$t$$로 미분했다는 뜻이다. $$H = \dot a / a$$이다.
-- $$\mathbf{x}$$는 comoving coordinate이고 peculiar velocity는 $$\mathbf{v} = a\,\dot{\mathbf{x}}$$이다.
-- $$\Omega_m$$은 오늘의 값이고, 시각 $$a$$에서의 값은 $$\Omega_m(a) = \Omega_m a^{-3} / E^2(a)$$라고 쓴다. $$E(a) = H(a)/H_0$$이다.
-- 같은 index가 두 번 나오면 그 index에 대해 더한다. 쉼표 뒤의 index는 그 방향의 미분이다. 예를 들어 $$\Psi_{i,j} = \partial \Psi_i / \partial q_j$$이다.
-- matter는 pressure가 없는 하나의 fluid로 본다. baryon의 pressure는 3편에서 다룬다.
+유도를 시작하기 전에, 앞으로 나올 것들이 서로 어떤 관계인지부터 쭉 이야기해 두려고 한다.
+이 글에는 줄기가 둘 있다. 하나는 요동이 시간에 따라 얼마나 자라는지이고, fluid equation을 linearize해서 얻는 growth factor $$D$$와 growth rate $$f$$가 그 답이다. 다른 하나는 그 요동을 입자의 움직임으로 어떻게 옮기는지이다. 입자의 처음 자리를 $$\mathbf{q}$$, 옮긴 양을 displacement field $$\boldsymbol{\Psi}$$라고 하면 density는 displacement의 Jacobian으로 정해지는데, 이것을 운동 방정식에 넣고 $$\boldsymbol{\Psi}$$에 대해 차수별로 푸는 것이 Lagrangian perturbation theory이다. 1차가 Zel'dovich approximation이고 2차까지 넣은 것이 2LPT인데, 둘의 관계를 표로 적으면 다음과 같다.
+
+| | 1차 (Zel'dovich approximation) | 2차 (2LPT에서 더해지는 항) |
+|---|---|---|
+| potential의 source | 1편에서 만든 density field, 식 (23) | 1차 potential의 2차 미분들의 곱, 식 (35) |
+| 시간에 따른 성장 | growth factor $$D$$, 식 (12) | $$D_2 \approx -\tfrac{3}{7} D^2$$, 식 (37) |
+| 위치 | 식 (25) | 식 (39) |
+| 속도 | 식 (26) | 식 (40) |
+
+어느 차수에서든 구조는 같다. Poisson equation을 풀어서 potential을 얻고, 그 gradient에 시간에만 의존하는 factor를 곱하면 displacement가 되고, 거기에 growth rate를 곱하면 속도가 된다. 그 뒤로는 이 식들을 실제로 쓸 때 정해야 하는 것들, 곧 시작 redshift와 입자를 놓는 자리와 입자의 질량을 본다.
+
+표기는 1편과 같고 몇 가지를 더한다. $$t$$는 cosmic time이고 문자 위의 점은 $$t$$로 미분했다는 뜻이며 $$H = \dot a / a$$이다. $$\mathbf{x}$$는 comoving coordinate이고 peculiar velocity는 $$\mathbf{v} = a\,\dot{\mathbf{x}}$$이다. $$\Omega_m$$은 오늘의 값이고 시각 $$a$$에서의 값은 $$\Omega_m(a) = \Omega_m a^{-3} / E^2(a)$$라고 쓰는데, 여기서 $$E(a) = H(a)/H_0$$이다. 같은 index가 두 번 나오면 그 index에 대해 더하고, 쉼표 뒤의 index는 그 방향의 미분이어서 예를 들어 $$\Psi_{i,j} = \partial \Psi_i / \partial q_j$$이다. matter는 pressure가 없는 하나의 fluid로 보고, baryon의 pressure는 3편에서 다룬다.
 
 ## 왜 입자를 옮기는가
 
@@ -67,10 +75,14 @@ $$
 
 우변은 식 (3)에 따라 $$-4\pi G \bar\rho\,a\,\delta$$이다. $$-a$$로 나누고 식 (4)를 쓰면 linear growth의 방정식이 나온다.
 
+<div class="box" markdown="1">
+
 $$
 \ddot\delta + 2H\,\dot\delta - \frac{3}{2}\,\Omega_m(a)\,H^2\,\delta = 0
 \tag{7}
 $$
+
+</div>
 
 둘째 항은 팽창이 성장을 늦추는 마찰이고, 셋째 항은 gravity가 요동을 키우는 항이다. 이 식에는 공간 미분이 없다. 그러므로 해는 시간의 함수와 공간의 함수의 곱이고, 모든 scale이 같은 비율로 자란다. 1편에서 power spectrum을 $$D^2$$으로 되돌릴 수 있었던 근거가 이것이다.
 
@@ -142,12 +154,16 @@ $$
 
 $$\mathbf{q}$$를 Lagrangian coordinate, $$\boldsymbol{\Psi}$$를 **displacement field**라고 한다. 입자는 생기거나 없어지지 않으므로 처음의 부피 $$d^3q$$ 안에 있던 질량은 나중의 부피 $$d^3x$$ 안에 그대로 있다. 처음에는 density가 균일했으므로 $$\bar\rho\,d^3q = \rho\,d^3x$$이고, 두 부피의 비가 Jacobian이다.
 
+<div class="box" markdown="1">
+
 $$
 1 + \delta = \frac{1}{J},
 \qquad
 J = \det\left( \delta^{\rm K}_{ij} + \Psi_{i,j} \right)
 \tag{16}
 $$
+
+</div>
 
 displacement가 작으면 $$J \approx 1 + \Psi_{k,k}$$이므로 다음과 같다.
 
@@ -219,17 +235,25 @@ $$
 
 이것을 식 (15)에 넣은 것이 **Zel'dovich approximation**, 줄여서 ZA다.
 
+<div class="box" markdown="1">
+
 $$
 \mathbf{x}(\mathbf{q}, t) = \mathbf{q} - D(t)\,\nabla_q \phi^{(1)}(\mathbf{q})
 \tag{25}
 $$
 
+</div>
+
 입자마다 방향이 처음에 정해지고, 모든 입자가 그 방향으로 $$D(t)$$에 비례해서 움직인다. 궤적은 직선이다. 속도는 식 (25)를 미분하면 나온다. $$\dot D = H f D$$이므로 다음과 같고, 식 (14)와 같은 결과다.
+
+<div class="box" markdown="1">
 
 $$
 \mathbf{v} = a\,\dot{\mathbf{x}} = a H f\;\boldsymbol{\Psi}^{(1)}
 \tag{26}
 $$
+
+</div>
 
 ZA로 IC를 만드는 일은 그러므로 세 줄이다. 1편의 $$\delta(\mathbf{k})$$에 식 (24)를 써서 displacement를 얻고, 균일하게 놓은 입자를 그만큼 옮기고, 식 (26)으로 속도를 준다.
 
@@ -338,6 +362,8 @@ $$
 
 모아서 쓰면 2LPT의 위치와 속도는 다음과 같다. $$f_1$$은 식 (13)의 $$f$$다.
 
+<div class="box" markdown="1">
+
 $$
 \mathbf{x} = \mathbf{q} - D\,\nabla_q \phi^{(1)} + D_2\,\nabla_q \phi^{(2)}
 \tag{39}
@@ -347,6 +373,8 @@ $$
 \mathbf{v} = -a H f_1\,D\,\nabla_q \phi^{(1)} + a H f_2\,D_2\,\nabla_q \phi^{(2)}
 \tag{40}
 $$
+
+</div>
 
 계산 순서는 이렇다. $$\phi^{(1)}$$을 구하고, 그 2차 미분 여섯 개로 식 (35)의 source를 real space에서 만들고, Poisson equation을 한 번 더 풀어서 $$\phi^{(2)}$$를 얻는다. FFT가 몇 번 더 드는 것이 전부다.
 

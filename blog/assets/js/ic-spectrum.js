@@ -53,7 +53,7 @@
   var facts = {}, glosses = {};
   Array.prototype.forEach.call(root.querySelectorAll("[data-fact]"), function (el) { facts[el.getAttribute("data-fact")] = el; });
   Array.prototype.forEach.call(root.querySelectorAll("[data-gloss]"), function (el) { glosses[el.getAttribute("data-gloss")] = el; });
-  var size = { w: 0, h: 0 }, edge = { left: 46, right: 34, top: 22, bottom: 34 }, pointer = null;
+  var size = { w: 0, h: 0 }, edge = { left: 46, right: 34, top: 30, bottom: 34 }, pointer = null;
   var svg = document.createElementNS(SVG, "svg");
   svg.setAttribute("aria-hidden", "true");
   plot.insertBefore(svg, plot.firstChild);
@@ -88,7 +88,7 @@
     var text = el("text", attrs, "10");
     var up = document.createElementNS(SVG, "tspan");
     up.setAttribute("dy", "-5");
-    up.setAttribute("font-size", "10");
+    up.setAttribute("font-size", "11");
     up.textContent = String(n).replace("-", "\u2212");
     text.appendChild(up);
   }
@@ -144,7 +144,7 @@
       else powerOfTen(i, { class: "lab-tick", x: x(i), y: floor + 23, "text-anchor": "middle" });
     }
     el("text", { class: "lab-axis", x: right + 12, y: floor + 5 }, "k");
-    el("text", { class: "lab-axis", x: edge.left - 10, y: edge.top - 6, "text-anchor": "end" }, "P");
+    el("text", { class: "lab-axis", x: edge.left - 10, y: edge.top - 15, "text-anchor": "end" }, "P");
 
     el("path", { class: "lab-ref", d: curve(X0, X1) });
     var from = Math.max(X0, lf), to = Math.min(X1, ln);

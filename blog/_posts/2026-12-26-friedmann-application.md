@@ -7,52 +7,75 @@ categories:
 math: true
 ---
 
-[derivation 편]({% post_url 2026-12-25-friedmann-equation %})에서는 Einstein field equation에서부터 시작하여 Friedmann equation을 유도해보았다. 이 과정은 한번은 무조건 해보아야하는 과정이고 많은 것을 얻을 수 있지만, 많은 물리 공식들이 그렇듯 결과를 정확히 이해하고 이를 이용해서 유도할 수 있는 다른 공식이나 물리적 사실 관계를 이용하는 것이 중요하다. 이에 이 글에서는 Friedmann equation을 이용하여 유도할 수 있는 여러 가지 equation들을 살펴보고 그 물리적 의미를 파악해보려고 한다. 대표적으로 expansion rate를 redshift로 쓴 식, 우주의 나이, 어느 시대에 무엇이 우주를 지배했는지, 멀리 있는 은하까지의 거리를 계산해본다. general relativity를 몰라도 읽을 수 있게 작성해 보았다.
+[derivation 편]({% post_url 2026-12-25-friedmann-equation %})에서는 Einstein field equation에서부터 시작하여 Friedmann equation을 유도해보았다. 이 과정은 한번은 무조건 해보아야 하는 과정이고 많은 것을 얻을 수 있지만, 많은 물리 공식들이 그렇듯 결과를 정확히 이해하고 이를 이용해서 유도할 수 있는 다른 공식이나 물리적 사실 관계를 이용하는 것이 중요하다. 이에 이 글에서는 Friedmann equation을 이용하여 유도할 수 있는 여러 가지 equation들을 살펴보고 그 물리적 의미를 파악해보려고 한다. 대표적으로 expansion rate를 redshift로 쓴 식, 우주의 나이, 어느 시대에 무엇이 우주를 지배했는지, 멀리 있는 은하까지의 거리를 계산해본다. general relativity를 몰라도 읽을 수 있게 작성해 보았다.
 
-## Fridemann eqution (Axiom)
+## 전체 그림
 
-다음이 **Friedmann equation**이다. $$H$$는 expansion rate이고 Hubble parameter(지난 글에서 자세히 다뤘지만 사실 허블 상수는 시간에 따라 변하는 값이다. 다만 상수라고 부르는 이유는 크게 2개가 있다고 생각(?) 하는데 하나는 허블이 처음 발견했을때의 역사적 맥락이 있고 하는느 ~는 우리가 살아가는 시점은 우주 진화에 대해서 차지하는 양이 매우매우매우 작으므로 우리 삶에서는 상수라고 봐도 무관하긴하다)라고 부른다. 오늘의 값이 Hubble constant $$H_0$$이다.
+식을 적기 전에, 앞으로 나올 것들이 서로 어떤 관계인지부터 쭉 이야기해 두려고 한다. 출발점은 Friedmann equation, acceleration equation, fluid equation 세 식이고 이 글에서는 이것을 그대로 받아들인다. fluid equation을 풀면 component마다 density가 scale factor에 따라 어떻게 줄어드는지가 나오고, 그것을 critical density로 나눈 density parameter로 적어서 Friedmann equation에 다시 넣으면 expansion rate를 redshift의 함수로 쓴 식 (10) 하나가 된다. 그 뒤에 나오는 것은 전부 이 식 하나에서 갈라져 나온다고 봐도 무관하다.
+
+| 구하는 것 | 식 (10)으로 하는 일 | 식 |
+|---|---|---|
+| 어느 시대에 무엇이 지배했는가 | 두 항을 같다고 놓는다 | (13), (14) |
+| 가속과 감속 | acceleration equation을 같은 꼴로 쓴다 | (15)~(17) |
+| scale factor가 시간에 따라 변하는 모양 | 미분 방정식으로 보고 푼다 | (18)~(21) |
+| 나이와 lookback time | 시간에 대해 적분한다 | (22), (23) |
+| 거리 | 빛이 온 길에 대해 적분한다 | (24)~(29) |
+| horizon | 적분의 끝을 무한대로 보낸다 | (30), (31) |
+
+## Friedmann equation (Axiom)
+
+다음이 **Friedmann equation**이다. 여기에 항상 같이 다니는 식이 둘 더 있는데, 차례로 **acceleration equation**과 **fluid equation**이다.
+
+<div class="box" markdown="1">
 
 $$
 H^2 \equiv \left( \frac{\dot{a}}{a} \right)^2 = \frac{8\pi G}{3}\,\rho - \frac{k c^2}{a^2} + \frac{\Lambda c^2}{3}
 \tag{1}
 $$
 
-우변의 세 항은 차례로 우주에 들어 있는 것의 density, 공간의 curvature, cosmological constant를 나타내는데, 여기서 $$k$$가 양수이면 closed space, 0이면 flat space, 음수이면 open space라고 보면 된다. Friedmann equation과 항상 같이 다니는 식이 둘 더 있는데, 그 가운데 하나가 다음의 **acceleration equation**이다.
-
 $$
 \frac{\ddot{a}}{a} = -\frac{4\pi G}{3} \left( \rho + \frac{3p}{c^2} \right) + \frac{\Lambda c^2}{3}
 \tag{2}
 $$
-
-식을 보면 density와 pressure는 팽창을 늦추는 쪽으로, cosmological constant는 빠르게 하는 쪽으로 들어가 있다는 것을 알 수 있다. 나머지 하나는 density가 시간에 따라 어떻게 변하는지를 정해 주는 **fluid equation**이다.
 
 $$
 \dot{\rho} + 3H \left( \rho + \frac{p}{c^2} \right) = 0
 \tag{3}
 $$
 
-사실 이 셋이 모두 독립인 것은 아니고, 식 (1)을 미분한 뒤 식 (3)을 쓰면 식 (2)가 그대로 나온다. 이에 아래에서는 주로 식 (1)과 식 (3)만 가지고 이야기를 풀어가려고 한다. 이 문서에서는 위 (1)~(3)은 수학적 논리의 aximom이다 즉 참이라고 가정한다. 즉 유도한 식에서 이상한 것이 발생하면 그것은 1이 틀린것이다
+</div>
+
+식 (1)의 $$H$$는 expansion rate이고 Hubble parameter라고 부르며, 오늘의 값이 Hubble constant $$H_0$$이다. 지난 글에서도 다뤘지만 사실 Hubble constant는 시간에 따라 변하는 값이다. 그런데도 상수라고 부르는 이유는 크게 두 가지가 있다고 생각하는데, 하나는 Hubble이 처음 발견했을 때의 역사적 맥락이고, 다른 하나는 우리가 살아가는 시간이 우주의 진화에서 차지하는 몫이 매우매우매우 작아서 우리 삶에서는 상수라고 봐도 무관하기 때문이다.
+
+우변의 세 항은 차례로 우주에 들어 있는 것의 density, 공간의 curvature, cosmological constant를 나타내는데, 여기서 $$k$$가 양수이면 closed space, 0이면 flat space, 음수이면 open space라고 보면 된다. 식 (2)를 보면 density와 pressure는 팽창을 늦추는 쪽으로, cosmological constant는 빠르게 하는 쪽으로 들어가 있다는 것을 알 수 있고, 식 (3)은 density가 시간에 따라 어떻게 변하는지를 정해 준다.
+
+사실 이 셋이 모두 독립인 것은 아니고, 식 (1)을 미분한 뒤 식 (3)을 쓰면 식 (2)가 그대로 나온다. 이에 아래에서는 주로 식 (1)과 식 (3)만 가지고 이야기를 풀어가려고 한다. 이 글에서 식 (1)~(3)은 수학적 논리의 axiom이다. 즉 참이라고 가정하고 시작하는 것이므로, 유도한 식에서 이상한 것이 나온다면 그것은 식 (1)~(3)이 틀린 것이다.
 
 ## Density는 어떻게 줄어드는가
 
 식 (3)을 풀기 위해서는 pressure와 density 사이의 관계가 하나 더 필요한데, 다행히 우주에 들어 있는 것은 대부분 $$p = w \rho c^2$$이라는 단순한 꼴로 쓸 수 있고 이 관계를 equation of state라고 부른다. 여기서 $$w$$가 상수이면 식 (3)은 $$d\rho/\rho = -3(1+w)\,da/a$$가 되어 바로 적분할 수 있다.
+
+<div class="box" markdown="1">
 
 $$
 \rho \propto a^{-3(1+w)}
 \tag{4}
 $$
 
-- **Matter**는 $$w = 0$$이고 $$\rho \propto a^{-3}$$이다. 빛보다 훨씬 느리게 움직여서 pressure를 무시해도 되는 ordinary matter와 dark matter가 여기에 해당하고, 단순히 부피가 늘어난 만큼 묽어진다고 보면 된다.
-- **Radiation**은 $$w = 1/3$$이고 $$\rho \propto a^{-4}$$이다. matter처럼 묽어지는 데다가 파장까지 $$a$$에 비례해서 늘어나기 때문에 $$a$$가 하나 더 붙는다.
-- **Cosmological constant**는 $$w = -1$$이고, 우주가 아무리 팽창해도 density가 변하지 않는다.
+</div>
 
-마지막 줄이 조금 이상하게 느껴질 수 있는데 이렇게 보면 된다. 식 (1)의 마지막 항을 density 항과 같은 꼴로 써 보면 cosmological constant는 결국 아래의 density를 가진 무언가와 같고, 이것을 식 (2)에 넣어 보면 pressure는 $$p_\Lambda = -\rho_\Lambda c^2$$이어야 한다는 것을 알 수 있다.
+cosmological constant도 이 꼴 안에 들어간다. 식 (1)의 마지막 항을 density 항과 같은 꼴로 써 보면 cosmological constant는 결국 아래의 density를 가진 무언가와 같고, 이것을 식 (2)에 넣어 보면 pressure는 $$p_\Lambda = -\rho_\Lambda c^2$$, 곧 $$w = -1$$이어야 한다는 것을 알 수 있다.
 
 $$
 \rho_\Lambda = \frac{\Lambda c^2}{8\pi G}
 \tag{5}
 $$
+
+이제 식 (4)가 component마다 무엇을 뜻하는지를 보면 다음과 같다.
+
+- **Matter**는 $$w = 0$$이고 $$\rho \propto a^{-3}$$이다. 빛보다 훨씬 느리게 움직여서 pressure를 무시해도 되는 ordinary matter와 dark matter가 여기에 해당하고, 단순히 부피가 늘어난 만큼 묽어진다고 보면 된다.
+- **Radiation**은 $$w = 1/3$$이고 $$\rho \propto a^{-4}$$이다. matter처럼 묽어지는 데다가 파장까지 $$a$$에 비례해서 늘어나기 때문에 $$a$$가 하나 더 붙는다.
+- **Cosmological constant**는 $$w = -1$$이고, 우주가 아무리 팽창해도 density가 변하지 않는다.
 
 ## Critical density와 Ω
 
@@ -63,8 +86,6 @@ $$
 \tag{6}
 $$
 
-오늘의 값은 $$8.5 \times 10^{-27}\ \mathrm{kg\,m^{-3}}$$인데, 1&nbsp;m³에 수소 원자가 다섯 개쯤 들어 있는 정도이니 우주는 정말 텅 비어 있다고 봐도 무관하다. 천문학에서 쓰는 단위로는 $$1.26 \times 10^{11}\,M_\odot\,\mathrm{Mpc^{-3}}$$이고, 논문에서는 $$h = H_0 / (100\ \mathrm{km\,s^{-1}\,Mpc^{-1}})$$를 써서 $$2.775 \times 10^{11}\,h^2\,M_\odot\,\mathrm{Mpc^{-3}}$$이라고 적는 일이 많으므로 이 숫자는 알아 두면 좋다.
-
 이제 각 component의 density를 critical density로 나눈 것을 **density parameter**라고 부르고, curvature 항도 같은 방식으로 정의해 준다.
 
 $$
@@ -74,12 +95,18 @@ $$
 
 이렇게 정의해 두고 식 (1)의 양변을 $$H^2$$으로 나누면 전부 더해서 1이 된다는 아주 깔끔한 식을 얻을 수 있다. 아래첨자 $$r$$과 $$m$$은 각각 radiation과 matter를 뜻한다.
 
+<div class="box" markdown="1">
+
 $$
 \Omega_r + \Omega_m + \Omega_\Lambda + \Omega_k = 1
 \tag{8}
 $$
 
-따라서 density가 critical density보다 크면 $$\Omega_k < 0$$, 곧 $$k > 0$$인 closed space가 된다. 한 가지 주의할 점은 정의에 음수 부호가 들어 있어서 $$\Omega_k$$와 $$k$$의 부호가 반대라는 것인데, 이 부분은 생각보다 자주 헷갈린다.
+</div>
+
+critical density의 오늘의 값은 $$8.5 \times 10^{-27}\ \mathrm{kg\,m^{-3}}$$인데, 1&nbsp;m³에 수소 원자가 다섯 개쯤 들어 있는 정도이니 우주는 정말 텅 비어 있다고 봐도 무관하다. 천문학에서 쓰는 단위로는 $$1.26 \times 10^{11}\,M_\odot\,\mathrm{Mpc^{-3}}$$이고, 논문에서는 $$h = H_0 / (100\ \mathrm{km\,s^{-1}\,Mpc^{-1}})$$를 써서 $$2.775 \times 10^{11}\,h^2\,M_\odot\,\mathrm{Mpc^{-3}}$$이라고 적는 일이 많으므로 이 숫자는 알아 두면 좋다.
+
+식 (8)에서 density가 critical density보다 크면 $$\Omega_k < 0$$, 곧 $$k > 0$$인 closed space가 된다. 한 가지 주의할 점은 정의에 음수 부호가 들어 있어서 $$\Omega_k$$와 $$k$$의 부호가 반대라는 것인데, 이 부분은 생각보다 자주 헷갈린다.
 
 ## H를 한 줄로 쓰기
 
@@ -90,23 +117,23 @@ H(a) = H_0\,E(a), \qquad E(a) = \sqrt{\Omega_r\,a^{-4} + \Omega_m\,a^{-3} + \Ome
 \tag{9}
 $$
 
-사실 논문이나 code를 보다 보면 식 (1)보다는 이 모양의 Friedmann equation을 훨씬 자주 만나게 되므로, 이 꼴에는 무조건 익숙해져야 한다. 다만 관측에서는 $$a$$를 직접 잴 수 없기 때문에 $$a$$ 대신 redshift $$z$$를 쓰는데, 멀리서 온 빛의 파장이 우주가 팽창한 만큼 늘어난다는 점을 이용하면 $$1 + z = 1/a$$라는 관계를 얻을 수 있다. 이 관계의 유도는 [Christoffel symbol]({% post_url 2026-12-26-christoffel-symbols %}) 글에서 다뤘으니 여기서는 식 (9)에 그대로 넣어 보자.
+다만 관측에서는 $$a$$를 직접 잴 수 없기 때문에 $$a$$ 대신 redshift $$z$$를 쓰는데, 멀리서 온 빛의 파장이 우주가 팽창한 만큼 늘어난다는 점을 이용하면 $$1 + z = 1/a$$라는 관계를 얻을 수 있다. 이 관계의 유도는 [Christoffel symbol]({% post_url 2026-12-26-christoffel-symbols %}) 글에서 다뤘으니 여기서는 식 (9)에 그대로 넣어 보자.
+
+<div class="box" markdown="1">
 
 $$
 H(z) = H_0 \sqrt{\Omega_r\,(1+z)^4 + \Omega_m\,(1+z)^3 + \Omega_k\,(1+z)^2 + \Omega_\Lambda}
 \tag{10}
 $$
 
-결국 이 글의 나머지는 전부 식 (10)을 이리저리 적분하고 뒤집어 보는 일이라고 봐도 된다. 먼저 숫자를 넣어 보면 $$z = 1$$에서 $$H = 121$$, $$z = 3$$에서 $$308\ \mathrm{km\,s^{-1}\,Mpc^{-1}}$$이 나오는데, 과거의 우주가 지금보다 훨씬 빠르게 팽창했다는 것을 바로 확인할 수 있다.
+</div>
 
-또한 식 (10)의 제곱근 안에서 각 항이 차지하는 몫이 바로 그 시각의 density parameter가 된다. 대표적으로 matter는 다음과 같다.
+식 (10)의 제곱근 안에서 각 항이 차지하는 몫이 바로 그 시각의 density parameter가 된다. 대표적으로 matter는 다음과 같다.
 
 $$
 \Omega_m(z) = \frac{\Omega_m\,(1+z)^3}{E(z)^2}
 \tag{11}
 $$
-
-오늘은 0.315이지만 $$z = 1$$에서는 0.79, $$z = 3$$에서는 0.97이 되므로, 조금만 과거로 가도 우주는 사실상 matter뿐이었다고 봐도 무관하다.
 
 cosmological constant 대신 $$w$$가 $$-1$$이 아닌 dark energy를 넣어 보고 싶다면 식 (4)를 그대로 쓰면 되고, 이때는 식 (10)의 마지막 항만 다음과 같이 바뀐다.
 
@@ -114,6 +141,10 @@ $$
 \Omega_\Lambda \quad\longrightarrow\quad \Omega_{\rm de}\,(1+z)^{3(1+w)}
 \tag{12}
 $$
+
+사실 논문이나 code를 보다 보면 식 (1)보다는 식 (9)나 식 (10)의 모양을 한 Friedmann equation을 훨씬 자주 만나게 되므로, 이 꼴에는 무조건 익숙해져야 한다. 결국 이 글의 나머지는 전부 식 (10)을 이리저리 적분하고 뒤집어 보는 일이라고 봐도 된다. 숫자를 넣어 보면 $$z = 1$$에서 $$H = 121$$, $$z = 3$$에서 $$308\ \mathrm{km\,s^{-1}\,Mpc^{-1}}$$이 나오는데, 과거의 우주가 지금보다 훨씬 빠르게 팽창했다는 것을 바로 확인할 수 있다.
+
+matter의 몫인 식 (11)에 숫자를 넣어 보면 오늘은 0.315이지만 $$z = 1$$에서는 0.79, $$z = 3$$에서는 0.97이 되므로, 조금만 과거로 가도 우주는 사실상 matter뿐이었다고 봐도 무관하다.
 
 ## 누가 우주를 지배했는가
 
@@ -153,14 +184,14 @@ q_0 = \Omega_r + \frac{1}{2}\,\Omega_m - \Omega_\Lambda \approx -0.53
 \tag{16}
 $$
 
-값이 음수이므로 지금 우주는 가속 팽창을 하고 있다. 그렇다면 가속은 언제 시작되었을까? 식 (15)의 분자가 0이 되는 때를 찾으면 되는데, radiation을 무시하면 바로 풀 수 있다.
+가속이 시작된 때는 식 (15)의 분자가 0이 되는 때이고, radiation을 무시하면 바로 풀 수 있다.
 
 $$
 1 + z_{\rm acc} = \left( \frac{2\,\Omega_\Lambda}{\Omega_m} \right)^{1/3} \approx 1.63
 \tag{17}
 $$
 
-식 (14)와 견주어 보면 2가 하나 더 붙어 있다는 것을 알 수 있다. 즉 가속은 cosmological constant가 matter보다 많아진 뒤가 아니라, density가 matter의 절반이 되었을 때 이미 시작된다. 식 (2)에서 matter는 $$\rho$$로 들어가지만 cosmological constant는 $$\rho + 3p/c^2 = -2\rho_\Lambda$$로 두 배가 되어 들어가기 때문인데, pressure도 gravity에 기여한다는 것을 보여 주는 정말 좋은 예이다.
+식 (16)의 값이 음수이므로 지금 우주는 가속 팽창을 하고 있다. 그렇다면 가속은 언제 시작되었을까? 그 답이 식 (17)인데, 식 (14)와 견주어 보면 2가 하나 더 붙어 있다는 것을 알 수 있다. 즉 가속은 cosmological constant가 matter보다 많아진 뒤가 아니라, density가 matter의 절반이 되었을 때 이미 시작된다. 식 (2)에서 matter는 $$\rho$$로 들어가지만 cosmological constant는 $$\rho + 3p/c^2 = -2\rho_\Lambda$$로 두 배가 되어 들어가기 때문인데, pressure도 gravity에 기여한다는 것을 보여 주는 정말 좋은 예이다.
 
 ## 한 가지만 있는 우주
 
@@ -172,10 +203,14 @@ $$
 
 equation of state가 $$w > -1$$이면 $$a = 0$$인 시각을 $$t = 0$$으로 잡고 적분해서 다음과 같은 거듭제곱 꼴을 얻을 수 있다.
 
+<div class="box" markdown="1">
+
 $$
 a(t) = \left( \frac{t}{t_0} \right)^{\frac{2}{3(1+w)}}, \qquad t_0 = \frac{2}{3(1+w)}\,\frac{1}{H_0}
 \tag{18}
 $$
+
+</div>
 
 반면 cosmological constant만 있는 경우에는 $$\dot{a} = H_0 a$$가 되어 지수 함수가 나온다. 이것들을 component별로 정리해 보면 다음과 같다.
 
@@ -199,14 +234,16 @@ a(t) = \left( \frac{\Omega_m}{\Omega_\Lambda} \right)^{1/3} \sinh^{2/3} \left( \
 \tag{19}
 $$
 
-시간이 짧을 때는 $$a \propto t^{2/3}$$이고 길 때는 지수 함수가 되어서, matter era와 Λ era를 하나의 식으로 매끄럽게 이어 준다. 여기에 $$a = 1$$을 넣으면 그 유명한 우주의 나이가 나온다.
+여기에 $$a = 1$$을 넣으면 그 유명한 우주의 나이가 나온다.
+
+<div class="box" markdown="1">
 
 $$
 t_0 = \frac{2}{3 \sqrt{\Omega_\Lambda}}\,\frac{1}{H_0}\,\sinh^{-1} \sqrt{\frac{\Omega_\Lambda}{\Omega_m}} \approx \frac{0.951}{H_0}
 \tag{20}
 $$
 
-여기 나온 $$1/H_0$$을 Hubble time이라고 부르는데 그 값이 145억 년이므로, 우주의 나이는 약 138억 년이 된다.
+</div>
 
 다른 하나는 matter만 있는 closed universe, 곧 $$\Omega_m > 1$$인 경우이고, parameter $$\eta$$를 써서 풀면 cycloid가 된다.
 
@@ -215,16 +252,22 @@ a = \frac{\Omega_m}{2(\Omega_m - 1)} \left( 1 - \cos\eta \right), \qquad H_0 t =
 \tag{21}
 $$
 
-이 우주의 팽창은 $$\eta = \pi$$에서 $$a_{\max} = \Omega_m/(\Omega_m - 1)$$에 이르러 멈추고, $$\eta = 2\pi$$에서는 다시 한 점으로 줄어든다.
+식 (19)는 시간이 짧을 때는 $$a \propto t^{2/3}$$이고 길 때는 지수 함수가 되어서, matter era와 Λ era를 하나의 식으로 매끄럽게 이어 준다. 식 (20)에 나온 $$1/H_0$$을 Hubble time이라고 부르는데 그 값이 145억 년이므로, 우주의 나이는 약 138억 년이 된다.
+
+식 (21)의 우주에서는 팽창이 $$\eta = \pi$$에서 $$a_{\max} = \Omega_m/(\Omega_m - 1)$$에 이르러 멈추고, $$\eta = 2\pi$$에서는 다시 한 점으로 줄어든다.
 
 ## 나이와 lookback time
 
 일반적인 경우에는 손으로 풀 수 없으므로 수치로 적분을 해야 한다. $$H = \dot{a}/a$$이므로 $$dt = da/(aH)$$이고, $$a = 1/(1+z)$$에서 $$da/a = -dz/(1+z)$$라는 것을 이용하면 된다. redshift $$z$$일 때의 우주의 나이는 Big Bang, 곧 $$z = \infty$$부터 그때까지를 모두 더한 것이다.
 
+<div class="box" markdown="1">
+
 $$
 t(z) = \frac{1}{H_0} \int_z^\infty \frac{dz'}{(1+z')\,E(z')}
 \tag{22}
 $$
+
+</div>
 
 아래끝을 0으로 두면 오늘의 나이 $$t_0$$이 된다. 반대로 그 빛이 떠난 뒤로 지금까지 흐른 시간을 **lookback time**이라고 부른다.
 
@@ -248,12 +291,16 @@ $$
 
 둘째 등호에서는 $$dt = -dz/[(1+z)H]$$와 $$1/a = 1+z$$를 썼고, 여기에 식 (10)을 넣어 주면 **comoving distance**가 된다.
 
+<div class="box" markdown="1">
+
 $$
 D_C(z) = \frac{c}{H_0} \int_0^z \frac{dz'}{E(z')}
 \tag{25}
 $$
 
-앞에 붙은 $$c/H_0$$을 Hubble distance라고 부르고 그 값은 4448 Mpc이다. 한편 공간이 휘어 있으면 시선에 수직인 방향의 거리는 이것과 달라지는데, $$D_H = c/H_0$$이라고 쓰면 transverse comoving distance는 다음과 같다. 물론 flat하면 $$D_M = D_C$$이다.
+</div>
+
+공간이 휘어 있으면 시선에 수직인 방향의 거리는 이것과 달라지는데, $$D_H = c/H_0$$이라고 쓰면 transverse comoving distance는 다음과 같다. 물론 flat하면 $$D_M = D_C$$이다.
 
 $$
 D_M =
@@ -267,12 +314,16 @@ $$
 
 실제 관측에서 쓰는 거리는 대표적으로 둘이 있다. 크기를 아는 물체가 하늘에서 차지하는 각으로 재는 것이 **angular diameter distance**이고, 밝기를 아는 물체의 겉보기 밝기로 재는 것이 **luminosity distance**다.
 
+<div class="box" markdown="1">
+
 $$
 D_A = \frac{D_M}{1+z}, \qquad D_L = (1+z)\,D_M
 \tag{27}
 $$
 
-식 (27)에서 $$D_A$$에 $$1+z$$가 나누어지는 것은 빛이 떠날 당시에는 물체가 그만큼 가까이 있었기 때문이고, $$D_L$$에 $$1+z$$가 곱해지는 것은 photon 하나하나의 energy가 $$1+z$$배 줄어드는 데다 도착하는 간격까지 $$1+z$$배 늘어나기 때문이다. 밝기는 $$D_L^2$$에 반비례하므로 두 효과를 합치면 $$1+z$$가 한 번 곱해지는 것이다. supernova 관측에서는 이것을 distance modulus로 쓰는데, $$m$$이 겉보기 등급이고 $$M$$이 절대 등급이다.
+</div>
+
+supernova 관측에서는 luminosity distance를 distance modulus로 쓰는데, $$m$$이 겉보기 등급이고 $$M$$이 절대 등급이다.
 
 $$
 m - M = 5 \log_{10} \left( \frac{D_L}{10\ \mathrm{pc}} \right)
@@ -286,7 +337,11 @@ D_L \approx \frac{c\,z}{H_0} \left[ 1 + \frac{1 - q_0}{2}\,z \right]
 \tag{29}
 $$
 
-예를 들어 $$z = 0.1$$에서 이 식은 479 Mpc을 주고 정확한 값은 478 Mpc이므로 꽤 잘 맞는다고 볼 수 있다. 멀리 있는 supernova가 감속하는 우주에서보다 어둡게 보인다는 것, 곧 $$q_0 < 0$$이라는 것이 바로 가속 팽창의 발견이었다.
+식 (25)의 앞에 붙은 $$c/H_0$$을 Hubble distance라고 부르고 그 값은 4448 Mpc이다.
+
+식 (27)에서 $$D_A$$에 $$1+z$$가 나누어지는 것은 빛이 떠날 당시에는 물체가 그만큼 가까이 있었기 때문이고, $$D_L$$에 $$1+z$$가 곱해지는 것은 photon 하나하나의 energy가 $$1+z$$배 줄어드는 데다 도착하는 간격까지 $$1+z$$배 늘어나기 때문이다. 밝기는 $$D_L^2$$에 반비례하므로 두 효과를 합치면 $$1+z$$가 한 번 곱해지는 것이다.
+
+예를 들어 식 (29)는 $$z = 0.1$$에서 479 Mpc을 주고 정확한 값은 478 Mpc이므로 꽤 잘 맞는다고 볼 수 있다. 멀리 있는 supernova가 감속하는 우주에서보다 어둡게 보인다는 것, 곧 $$q_0 < 0$$이라는 것이 바로 가속 팽창의 발견이었다.
 
 이 가운데 $$D_A$$는 정말 이상하게 행동한다. $$z \approx 1.6$$에서 1794 Mpc으로 가장 커졌다가 그 뒤로는 오히려 줄어드는데, 더 먼 물체가 하늘에서 더 크게 보인다는 뜻이다. 빛이 떠날 때는 우주가 작아서 그 물체가 지금보다 훨씬 가까이 있었기 때문이라고 이해하면 된다. 그래서 어느 redshift에서든 1″는 9 kpc을 넘지 않는다.
 
@@ -299,8 +354,6 @@ $$
 \tag{30}
 $$
 
-광년으로 바꾸면 460억 광년이다. 우주의 나이가 138억 년인데 이보다 훨씬 크다는 것이 처음에는 이상하게 느껴지지만, 빛이 오는 동안에도 우주가 계속 팽창했기 때문이다.
-
 반대로 지금 떠난 빛이 언젠가 우리에게 닿을 수 있는 가장 먼 곳을 **event horizon**이라고 부르고, 이번에는 식 (24)를 오늘부터 미래로 적분해 주면 된다.
 
 $$
@@ -308,7 +361,9 @@ $$
 \tag{31}
 $$
 
-이 값은 167억 광년이다. matter만 있는 우주에서는 이 적분이 발산해서 event horizon이 없지만, cosmological constant가 있으면 $$E$$가 상수로 가기 때문에 적분이 수렴한다. 즉 이보다 먼 곳에서 지금 일어나는 일은 아무리 기다려도 영원히 볼 수 없다는 것이다.
+particle horizon을 광년으로 바꾸면 460억 광년이다. 우주의 나이가 138억 년인데 이보다 훨씬 크다는 것이 처음에는 이상하게 느껴지지만, 빛이 오는 동안에도 우주가 계속 팽창했기 때문이다.
+
+event horizon은 167억 광년이다. matter만 있는 우주에서는 이 적분이 발산해서 event horizon이 없지만, cosmological constant가 있으면 $$E$$가 상수로 가기 때문에 적분이 수렴한다. 즉 이보다 먼 곳에서 지금 일어나는 일은 아무리 기다려도 영원히 볼 수 없다는 것이다.
 
 ## 직접 바꿔 보기
 

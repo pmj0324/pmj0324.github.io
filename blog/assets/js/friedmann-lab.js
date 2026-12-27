@@ -144,7 +144,7 @@
       var text = el("text", attrs, "10");
       var up = document.createElementNS(NS, "tspan");
       up.setAttribute("dy", "-5");
-      up.setAttribute("font-size", "10");
+      up.setAttribute("font-size", "11");
       up.textContent = String(n).replace("-", "\u2212");
       text.appendChild(up);
     }
@@ -159,7 +159,7 @@
     function draw() {
       size.w = plot.clientWidth;
       size.h = Math.round(Math.max(230, Math.min(320, size.w * 0.44)));
-      edge.right = size.w < 480 ? 58 : 70;
+      edge.right = size.w < 480 ? 62 : 76;
       svg.setAttribute("viewBox", "0 0 " + size.w + " " + size.h);
       svg.setAttribute("width", size.w);
       svg.setAttribute("height", size.h);

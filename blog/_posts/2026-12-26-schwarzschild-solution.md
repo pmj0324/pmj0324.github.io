@@ -11,12 +11,33 @@ Einstein field equation은 metric에 대한 nonlinear PDE 열 개라서 정확�
 
 이 글에서는 가정 두 개에서 출발해 Christoffel symbol과 Ricci tensor를 모두 계산하고, field equation을 풀어서 metric을 얻는다. 중간 계산은 건너뛰지 않는다. 그다음 그 metric에서 time dilation과 orbit, horizon, 수성의 perihelion precession, light deflection을 차례로 끌어낸다.
 
-약속은 [Friedmann equation]({% post_url 2026-12-25-friedmann-equation %}), [Christoffel symbol]({% post_url 2026-12-26-christoffel-symbols %}) 글과 같다.
+## 전체 그림
 
-- metric signature는 $$(-,+,+,+)$$이고 coordinate는 $$x^\mu = (ct, r, \theta, \phi)$$이다.
-- Greek index는 0부터 3까지 달리고, 위와 아래에 같은 index가 나오면 더한다.
-- 프라임은 $$r$$로 미분했다는 뜻이다. 곧 $$\alpha' = d\alpha/dr$$이다.
-- 문자 위의 점은 proper time $$\tau$$로 미분했다는 뜻이다.
+유도를 시작하기 전에, 앞으로 나올 것들이 서로 어떤 관계인지부터 쭉 이야기해 두려고 한다. 이 글은 metric을 얻는 앞쪽 절반과 그 metric을 쓰는 뒤쪽 절반으로 나뉜다.
+
+앞쪽 절반은 한 줄로 이어진다. 질량 바깥의 빈 공간에서는 field equation이 Ricci tensor가 0이라는 식이 된다. 여기에 static하고 spherically symmetric하다는 가정 두 개를 걸면 metric에는 모르는 함수가 $$\alpha(r)$$와 $$\beta(r)$$ 둘만 남는다. 그 metric에서 Christoffel symbol을, Christoffel symbol에서 Ricci tensor를 계산해서 0으로 놓으면 두 함수가 적분 상수 $$r_s$$ 하나만 남기고 정해지는데 이것이 Schwarzschild metric이고, 멀리서는 Newtonian gravity가 되어야 한다는 조건이 그 상수를 질량과 이어 준다.
+
+| 단계 | 들어가는 것 | 나오는 것 |
+|---|---|---|
+| vacuum field equation | 질량 바깥에는 아무것도 없다 | 식 (3) |
+| metric ansatz | static, spherically symmetric | 모르는 함수 둘, 식 (4) |
+| Christoffel symbol과 Ricci tensor | metric의 미분 | 식 (8)~(17) |
+| 방정식 풀기 | 식 (3) | Schwarzschild metric, 식 (22) |
+| 상수의 뜻 | Newtonian limit | Schwarzschild radius, 식 (24) |
+
+뒤쪽 절반은 반대로 식 (22) 하나에서 여러 갈래로 뻗어 나간다. 무엇의 움직임을 보는지에 따라 다른 결과가 나오는 것이다.
+
+| 무엇을 보는가 | 결과 |
+|---|---|
+| 한 자리에 가만히 있는 시계 | time dilation, 식 (25) |
+| 올라오는 빛의 진동수 | gravitational redshift, 식 (26) |
+| 질량이 있는 입자의 orbit | effective potential과 ISCO, 식 (32), 식 (35) |
+| 빛의 orbit | photon sphere, 식 (37) |
+| 안으로 떨어지는 입자와 빛 | event horizon, 식 (39)~(42) |
+| 거의 Newtonian인 타원 orbit | perihelion precession, 식 (49) |
+| 스쳐 지나가는 빛 | light deflection, 식 (52) |
+
+표기는 [Friedmann equation]({% post_url 2026-12-25-friedmann-equation %}), [Christoffel symbol]({% post_url 2026-12-26-christoffel-symbols %}) 글과 같다. metric signature는 $$(-,+,+,+)$$이고 coordinate는 $$x^\mu = (ct, r, \theta, \phi)$$이며, Greek index는 0부터 3까지 달리고 위와 아래에 같은 index가 나오면 더한다. 프라임은 $$r$$로 미분했다는 뜻이고, 문자 위의 점은 proper time $$\tau$$로 미분했다는 뜻이다.
 
 ## Vacuum field equation
 
@@ -36,10 +57,14 @@ $$
 
 별의 바깥에는 matter가 없으므로 $$T_{\mu\nu} = 0$$이다. 풀어야 할 식은 이것이다.
 
+<div class="box" markdown="1">
+
 $$
 R_{\mu\nu} = 0
 \tag{3}
 $$
+
+</div>
 
 Ricci tensor가 0이라고 해서 spacetime이 flat한 것은 아니다. flat하다는 것은 Riemann tensor 전체가 0이라는 뜻이고, Ricci tensor는 그 일부만 contract한 것이다. 식 (3)은 matter가 없는 곳에서 curvature가 어떻게 퍼져 나가는지를 정한다.
 
@@ -234,10 +259,14 @@ $$
 
 식 (20)에서 한 번 미분한 것이 1이므로 두 번 미분한 것은 0이다. 세 식이 모두 풀렸고, 이것이 **Schwarzschild metric**이다.
 
+<div class="box" markdown="1">
+
 $$
 ds^2 = -\left( 1 - \frac{r_s}{r} \right) c^2 dt^2 + \left( 1 - \frac{r_s}{r} \right)^{-1} dr^2 + r^2 \left( d\theta^2 + \sin^2\theta\,d\phi^2 \right)
 \tag{22}
 $$
+
+</div>
 
 함수 둘이 상수 하나로 줄었다. 멀리 가면 괄호가 1이 되어 flat spacetime으로 돌아간다. static이라는 가정은 사실 필요 없다. spherically symmetric하기만 하면 vacuum solution은 식 (22)뿐이라는 것이 Birkhoff theorem이다. 별이 spherical symmetry를 지키면서 맥동하거나 붕괴해도 바깥의 metric은 변하지 않는다.
 
@@ -258,10 +287,14 @@ $$
 
 먼 곳에서 식 (23)은 $$\ddot{r} = -c^2 r_s/(2r^2)$$이다. 질량 $$M$$이 만드는 Newtonian gravitational acceleration $$-GM/r^2$$과 같으려면 상수는 하나로 정해진다.
 
+<div class="box" markdown="1">
+
 $$
 r_s = \frac{2GM}{c^2}
 \tag{24}
 $$
+
+</div>
 
 이 길이를 **Schwarzschild radius**라고 한다. 질량에 비례하고, 태양 질량에 약 3 km다.
 
@@ -355,10 +388,14 @@ $$
 
 정리하면 1차원 운동의 energy conservation과 같은 꼴이다.
 
+<div class="box" markdown="1">
+
 $$
 \frac{\dot{r}^2}{c^2} = \varepsilon^2 - U(r), \qquad U(r) = \left( 1 - \frac{r_s}{r} \right) \left( 1 + \frac{L^2}{c^2 r^2} \right)
 \tag{32}
 $$
+
+</div>
 
 이 $$U$$가 **effective potential**이다. 입자는 $$\varepsilon^2 \geq U$$인 곳에서만 움직인다. 괄호를 풀면 Newtonian mechanics와 무엇이 다른지 보인다.
 
@@ -518,10 +555,14 @@ $$
 
 Newtonian mechanics의 타원에서 $$L^2 = GM a (1 - e^2)$$이고 $$a$$는 semi-major axis이다.
 
+<div class="box" markdown="1">
+
 $$
 \Delta\phi = \frac{6\pi GM}{c^2 a \left( 1 - e^2 \right)}
 \tag{49}
 $$
+
+</div>
 
 수성은 $$a = 5.79 \times 10^{10}$$ m, $$e = 0.2056$$이다. 넣으면 한 바퀴에 0.1035″이고, 공전 주기가 88일이라 100년에 415바퀴를 돌므로 100년에 43.0″다. 다른 행성의 인력을 모두 계산하고도 Newtonian mechanics로 설명되지 않던 수성의 perihelion precession이 꼭 이만큼이다. 식 (44)를 perturbation 없이 수치로 적분해도 식 (49)와 0.1% 안에서 같다.
 
@@ -549,10 +590,14 @@ $$
 
 들어올 때와 나갈 때 한 번씩 꺾이므로 전체 휘어진 각은 그 두 배다.
 
+<div class="box" markdown="1">
+
 $$
 \Delta = 2\eta = \frac{2 r_s}{b} = \frac{4GM}{c^2 b}
 \tag{52}
 $$
+
+</div>
 
 태양의 가장자리를 스치는 별빛은 $$b = R_\odot$$이고 1.75″ 휜다. 1919년의 일식 관측이 이 값을 확인했다. Newtonian mechanics에서 빛을 입자로 보고 계산하면 꼭 절반인 0.87″가 나온다. 나머지 절반은 식 (22)의 공간 부분이 휘어 있어서 생긴다.
 
