@@ -173,3 +173,93 @@ layout: default
     onScroll();
   })();
 </script>
+
+<script>
+  (function () {
+    // Footnotes. Pointing at a numbered mark opens its note beside the mark,
+    // so an aside can be read without leaving the sentence. With a mouse a
+    // click still jumps to the list under the post; on a touch screen the
+    // first tap opens the note instead.
+    var body = document.querySelector(".post-body");
+    var marks = body ? body.querySelectorAll("a.footnote") : [];
+    if (!marks.length) return;
+
+    var pop = document.createElement("div");
+    pop.className = "note-pop";
+    pop.id = "note-pop";
+    pop.setAttribute("role", "tooltip");
+    document.body.appendChild(pop);
+
+    var touch = window.matchMedia("(hover: none)");
+    var open = null;
+    var timer = 0;
+
+    function place(mark) {
+      var edge = 12;
+      var box = mark.getBoundingClientRect();
+      var width = pop.offsetWidth;
+      var height = pop.offsetHeight;
+      var left = box.left + box.width / 2 - width / 2;
+      left = Math.max(edge, Math.min(left, document.documentElement.clientWidth - width - edge));
+      // Above the mark when there is room under the header, below it otherwise.
+      var above = box.top - height - 8;
+      var top = above > 72 ? above : box.bottom + 8;
+      pop.style.left = left + window.scrollX + "px";
+      pop.style.top = top + window.scrollY + "px";
+    }
+
+    function show(mark) {
+      clearTimeout(timer);
+      if (open === mark) return;
+      var note;
+      try { note = document.getElementById(decodeURIComponent(mark.getAttribute("href").slice(1))); } catch (error) {}
+      if (!note) return;
+      hideNow();
+      pop.textContent = "";
+      Array.prototype.forEach.call(note.childNodes, function (child) { pop.appendChild(child.cloneNode(true)); });
+      Array.prototype.forEach.call(pop.querySelectorAll(".reversefootnote"), function (back) { back.parentNode.removeChild(back); });
+      Array.prototype.forEach.call(pop.querySelectorAll("[id]"), function (kept) { kept.removeAttribute("id"); });
+      pop.setAttribute("data-number", mark.textContent.trim());
+      open = mark;
+      mark.classList.add("is-open");
+      mark.setAttribute("aria-describedby", pop.id);
+      place(mark);
+      pop.classList.add("is-open");
+    }
+
+    function hideNow() {
+      clearTimeout(timer);
+      if (!open) return;
+      open.classList.remove("is-open");
+      open.removeAttribute("aria-describedby");
+      open = null;
+      pop.classList.remove("is-open");
+    }
+
+    // A short wait before closing, so the pointer can cross to the note and
+    // a link inside it can be followed.
+    function hideSoon() {
+      clearTimeout(timer);
+      timer = setTimeout(hideNow, 160);
+    }
+
+    Array.prototype.forEach.call(marks, function (mark) {
+      mark.addEventListener("mouseenter", function () { if (!touch.matches) show(mark); });
+      mark.addEventListener("mouseleave", function () { if (!touch.matches) hideSoon(); });
+      mark.addEventListener("focus", function () { show(mark); });
+      mark.addEventListener("blur", hideSoon);
+      mark.addEventListener("click", function (event) {
+        if (!touch.matches) { hideNow(); return; }
+        event.preventDefault();
+        if (open === mark) hideNow(); else show(mark);
+      });
+    });
+    pop.addEventListener("mouseenter", function () { clearTimeout(timer); });
+    pop.addEventListener("mouseleave", hideSoon);
+    document.addEventListener("keydown", function (event) { if (event.key === "Escape") hideNow(); });
+    document.addEventListener("click", function (event) {
+      if (open && !pop.contains(event.target) && !event.target.closest("a.footnote")) hideNow();
+    });
+    window.addEventListener("resize", hideNow);
+  })();
+</script>

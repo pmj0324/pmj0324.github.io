@@ -1,25 +1,58 @@
 ---
-title: "Flow Matching 기초"
-description: conditional path를 모아 marginal velocity를 만들기까지
+title: "Flow Matching의 모든 것"
+description: all in 1 wls
 date: 2026-12-26 17:00:00 +0900
 categories:
   - Generative Model
 math: true
 ---
 
-Diffusion model을 공부하다 보면 어느 순간부터 flow matching이라는 이름을 계속 만나게 된다. Stable Diffusion 3처럼 flow matching으로 학습한 model이 늘어나고 있기도 하고, 사실 수식만 놓고 보면 diffusion보다 오히려 단순하기 때문에 한번은 무조건 처음부터 유도해 볼 필요가 있다. 이에 이 글에서는 Lipman et al.의 원논문 *Flow Matching for Generative Modeling*과 Meta에서 나온 *Flow Matching Guide and Code*를 따라가면서, noise를 data로 옮기는 velocity field를 어떻게 정의하고 어떻게 학습하는지를 끌어내 보려고 한다.
+Modern generative model에는 크게 3개의 축이 있다고 할 수 있다. Yang Song과 Jonathan Ho의 [diffusion](https://arxiv.org/abs/2006.11239) 혹은 [score-based model](https://arxiv.org/abs/1907.05600), Lipman의 [flow matching](https://arxiv.org/abs/2210.02747),[^same] 그리고 조금 오래되긴 했지만 Goodfellow의 [GAN](https://arxiv.org/abs/1406.2661)이다. 이 셋은 한쪽의 장점이 다른 쪽의 약점이 되는 관계에 있다. 하지만 이것은 차치하고 이 글에서는 flow matching의 기본을 이해해보자. 사실 flow matching은 매우 간단한 objective를 가진다. 너가 생성하고 싶은 data에서 하나, Gaussian에서 차원을 맞춰 아무 점이나 하나를 뽑은 다음에, 그 둘 사이의 한 점에서 noise에서 data로 가는 방향을 model한테 배우게 하면 된다. 하지만 사실 공부를 하다 보면 매우 헷갈리는 개념들이 많이 나온다. 저는 그런 게 매우 어려웠기에 이번에 좀 풀어 설명해보려고 해요.
 
-미리 말해 두면 핵심은 두 가지이다. 하나는 data 하나에 대해서만 정의한 conditional path들을 모으면 분포 전체를 옮기는 marginal velocity field가 된다는 marginalization trick이고, 다른 하나는 이 marginal velocity를 전혀 모르는 채로도 conditional velocity에 대한 regression만으로 같은 것을 학습할 수 있다는 conditional flow matching loss이다. 그림은 재사용이 허락된 논문과 저장소에서 잘라 왔으며 출처는 그림마다 적어 두었다. 몇몇 그림은 직접 값을 바꿔 볼 수 있게 만들어 두었으니 꼭 움직여 보기를 바란다.
+유도는 Lipman et al.의 원논문 *Flow Matching for Generative Modeling*과 Meta에서 나온 *Flow Matching Guide and Code*를 따라가며, 뒤의 것은 앞으로 guide라고 부른다. 그림은 재사용이 허락된 논문과 저장소에서 잘라 왔고 출처는 그림마다 적어 두었다.
+
+[^same]: 같은 시기에 Liu et al.의 rectified flow와 Albergo와 Vanden-Eijnden의 stochastic interpolant도 사실상 같은 방법을 따로 내놓았고, 셋 다 ICLR 2023에 실렸다. 둘 다 맨 아래 참고 문서에 있다.
+
+## Generative Model Basic
+
+다른 문서에서 더 디테일하게 다루겠지만, generative model들이 공유하는 근본 철학은 data distribution을 만드는 것이다.[^data] 이 distribution을 보통 $$p_{\mathrm{data}}$$ 혹은 $$q$$라고 적는다.[^pq] 하지만 우리가 가지고 있는 것은 이 distribution의 식이 아니라 거기서 sampling한 i.i.d. sample뿐이다. 그래서 [GAN](https://arxiv.org/abs/1406.2661)이든 [diffusion](https://arxiv.org/abs/2006.11239)이든 [score](https://arxiv.org/abs/2011.13456)든 [flow](https://arxiv.org/abs/2210.02747)든 [Schrödinger bridge](https://arxiv.org/abs/2106.01357)든 [normalizing flow](https://arxiv.org/abs/1505.05770)든, 모두 이 sample들로부터 distribution을 만드는 방법이라고 보면 된다.
+
+[^pq]: 많은 논문과 자료에서 이 둘을 같은 뜻으로 섞어서 쓰고, 이 글에서도 둘을 같이 쓴다.
+
+[^data]: 여기서 data라는 말이 generative model들이 발전함에 따라서 매우 복잡스러워졌지만, 결국에는 고양이 그림을 그리고 싶다고 이해하면 된다. 결국 generative model 방법론은 기계가 고양이 그림을 그리게 할 수 있는 방법론을 개발하는 것이라고 보면 된다. 아니면 손글씨라던가..
+
+## Flow와 Push-forward
+
+우리가 알고 싶은 data distribution을 $$p_{\mathrm{data}}(x)$$라고 해보자. 여기서 $$x$$는 data 공간의 한 점인데, 조금 모호할 수 있지만 보통 $$x \in \mathbb{R}^n$$이라고 두면 된다.[^mnist] 그러면 우리는 probability distribution을 만들고 싶은 것이니까 가장 중요한 것은 다 적분하면 1이 되어 있어야 한다는 것, 곧 normalize되어 있어야 한다는 것이다. 그래서 좋은 방법이 이미 알고 있는 probability distribution을 변형시키는 것이고, 대표적인 예가 Gaussian이다.
+
+[^mnist]: 예를 들어 MNIST data는 28 × 28 pixel의 흑백 그림이므로 784차원을 가진다. 하지만 이런 것은 차치하고 적당히 잘 된다고 생각하자.
+
+Gaussian을 따르는 random variable을 $$X \sim \mathcal{N}(0, I)$$라고 하자. 그러면 이때 flow가 등장한다. flow는 사실 한 점을 다른 점으로 보내는 mapping 함수라고 보면 된다.[^flow] 그리고 이런 mapping은 probability distribution을 변형시키는데 이를 push-forward라고 한다. 다음의 1차원 예를 보자. 함수를 $$Y = f(X) = X^2$$이라고 해보면 원래의 $$-1$$은 $$1$$이 되고 $$-3$$은 $$9$$가 되고 $$3$$도 $$9$$가 되면서, 처음에 가지고 있던 probability distribution이 달라진다.[^fold] 밑의 그림 1을 직접 움직여 보면 조금 편할 것이다.
+
+{% include fm_pushforward.html %}
+
+그림 1에서 위쪽의 점들을 $$f$$가 정해 주는 자리로 하나씩 옮겨 놓는 것이 바로 push-forward이다. 그리고 파란 부분을 따라가 보면 distribution이 달라지는 이유가 두 가지라는 것을 알 수 있다. $$2x + 1$$에서는 구간의 길이가 2배로 늘어나므로 density가 절반이 되고, $$x^2$$에서는 거기에 더해 $$x$$와 $$-x$$ 근처의 두 구간이 같은 곳에 도착해서 확률이 더해진다. 하지만 어느 쪽이든 파란 부분에 든 확률 자체는 그대로이고, 그래서 옮긴 뒤에도 다 적분하면 1이다.
+
+[^flow]: 정확히는 아무 mapping이나 flow라고 부르지는 않는다. 시간 $$t$$마다 하나씩 있고 거꾸로 되돌릴 수 있는(invertible) mapping들을 flow라고 하며, 정의는 아래의 Flow와 velocity field에서 다시 적는다.
+
+[^fold]: 양수 부분에서 2배가 된다고 볼 수도 있겠다. 음수 쪽을 접어서 양수 쪽에 붙인다고 생각하면 편할지도 모른다. 다만 접는 것으로 끝나지는 않고 늘어나는 정도가 위치마다 달라서, 정확히는 $$p_Y(y) = p_X(\sqrt{y}) / \sqrt{y}$$가 된다. 참고로 이 $$f$$는 $$-3$$과 $$3$$을 같은 곳으로 보내서 되돌릴 수 없으므로, push-forward의 예이기는 하지만 flow는 아니다.
+
+그래서 우리가 하고 싶은 것으로 돌아와서, 결국 우리가 찾고 싶은 것은 다음 하나이다.[^drift]
+
+어떤 flow가 Gaussian을 우리가 원하는 $$p_{\mathrm{data}}$$로 만들어 주는가?
+{: .key}
+
+[^drift]: 이 관점은 사실 normalizing flow, score 등 다양하게 적용된다. Deng et al.의 [Generative Modeling via Drifting](https://arxiv.org/abs/2602.04770)(NeurIPS 2026) introduction에 잘 설명되어 있다.
 
 ## 전체 그림
 
 유도를 시작하기 전에, 앞으로 나올 것들이 서로 어떤 관계인지부터 쭉 이야기해 두려고 한다. 처음 읽을 때는 기호가 낯설 수 있는데, 지금은 흐름만 보고 넘어간 뒤에 길을 잃을 때마다 여기로 돌아오면 된다.
 
-우리가 가진 것은 target distribution $$q$$에서 나온 sample들, 곧 data뿐이고 $$q$$의 식은 모른다. 반면 Gaussian 같은 source distribution $$p$$에서는 sample을 얼마든지 뽑을 수 있다. 그렇다면 $$p$$에서 뽑은 점 $$X_0$$를 조금씩 움직여서 $$q$$의 sample $$X_1$$으로 바꿔 주는 규칙을 찾으면 되지 않을까? flow matching은 이 규칙을 시간에 따라 변하는 velocity field로 두고 그것을 neural network로 학습한다. 시간 $$t$$는 0에서 1까지 흐르고 $$t = 0$$이 source(noise), $$t = 1$$이 target(data)인데, diffusion 논문들과는 방향이 반대이므로 주의해야 한다. guide는 이 과정을 아래의 네 단계로 정리하고 있고, 이 글의 순서도 사실상 이 그림을 그대로 따라간다.
+우리가 가진 것은 target distribution(data distribution과 같다) $$q$$에서 나온 sample들, 곧 data뿐이고 $$q$$의 식은 모른다. 반면 Gaussian 같은 source distribution $$p$$에서는 sample을 얼마든지 뽑을 수 있다. 그렇다면 $$p$$에서 뽑은 점 $$X_0$$를 조금씩 움직여서 $$q$$의 sample $$X_1$$으로 바꿔 주는 규칙을 찾으면 되지 않을까? flow matching은 이 규칙을 시간에 따라 변하는 velocity field로 두고 그것을 neural network로 학습한다. 시간 $$t$$는 0에서 1까지 흐르고 $$t = 0$$이 source(noise), $$t = 1$$이 target(data)인데, diffusion 논문들과는 방향이 반대이므로 주의해야 한다. guide는 이 과정을 아래의 네 단계로 정리하고 있고, 이 글의 순서도 사실상 이 그림을 그대로 따라간다.
 
 <figure class="lab shot">
   <img src="{{ '/blog/assets/images/flow-matching/guide-blueprint.png' | relative_url }}" alt="Flow Matching의 네 단계. (a) source p와 target q의 sample. (b) 둘을 잇는 probability path의 설계. (c) velocity field의 regression. (d) 학습한 velocity field를 따라가는 sampling." width="1240" height="268">
-  <figcaption>그림 1. Flow Matching blueprint. (a) source <i>p</i>와 target <i>q</i>를 정하고, (b) 둘을 잇는 probability path <i>p<sub>t</sub></i>를 설계하고, (c) 그 path를 만드는 velocity field를 regression으로 학습한 뒤, (d) ODE를 풀어서 sample을 얻는다. 출처: Lipman et al., <i>Flow Matching Guide and Code</i>의 Figure 2. <a href="https://github.com/facebookresearch/flow_matching">facebookresearch/flow_matching</a> 저장소의 <code>assets/teaser.png</code>를 화면에서 잘랐다. © Meta Platforms, Inc., CC BY-NC 4.0.</figcaption>
+  <figcaption>그림 2. Flow Matching blueprint. (a) source <i>p</i>와 target <i>q</i>를 정하고, (b) 둘을 잇는 probability path <i>p<sub>t</sub></i>를 설계하고, (c) 그 path를 만드는 velocity field를 regression으로 학습한 뒤, (d) ODE를 풀어서 sample을 얻는다. 출처: Lipman et al., <i>Flow Matching Guide and Code</i>의 Figure 2. <a href="https://github.com/facebookresearch/flow_matching">facebookresearch/flow_matching</a> 저장소의 <code>assets/teaser.png</code>를 화면에서 잘랐다. © Meta Platforms, Inc., CC BY-NC 4.0.</figcaption>
 </figure>
 
 조금 더 자세히 적어 보면 이렇다. velocity field $$u_t$$가 하나 주어지면 ODE를 풀어서 flow $$\psi_t$$가 정해지고, source에서 뽑은 점을 그 flow로 옮긴 $$X_t = \psi_t(X_0)$$의 분포가 probability path $$p_t$$이다. 이때 $$u_t$$가 $$p_t$$를 generate한다고 말하는데, 둘 사이의 관계식이 continuity equation이다. 우리가 원하는 것은 $$p_0 = p$$에서 시작해서 $$p_1 = q$$로 끝나는 path를 generate하는 $$u_t$$이고, neural network $$u_t^\theta$$가 이것을 따라가게 만드는 것이 flow matching loss이다. 문제는 그런 $$p_t$$도 $$u_t$$도 식으로는 알 수 없다는 것이다.
@@ -33,7 +66,7 @@ Diffusion model을 공부하다 보면 어느 순간부터 flow matching이라�
 | loss | $$\mathcal{L}_{\mathrm{CFM}}$$, 식 (17) | $$\mathcal{L}_{\mathrm{FM}}$$, 식 (6) | 상수만큼만 다르다, 식 (21) |
 | 계산할 수 있는가 | 있다 | 없다 | |
 
-같은 관계를 화살표로 그려 보면 그림 2와 같다.
+같은 관계를 화살표로 그려 보면 그림 3과 같다.
 
 {% include fm_relations.html %}
 
@@ -190,7 +223,7 @@ $$
 
 곧 지금 위치에서 봤을 때의 data의 posterior mean을 향해 가라는 것이다. 특히 $$t = 0$$에서는 $$X_0$$과 $$X_1$$이 독립이므로 $$u_0(x) = \mathbb{E}[X_1] - x$$가 되어, 처음에는 모든 입자가 data 전체의 평균을 향해 출발한다. 시간이 지나 posterior가 좁아질수록 각자의 목적지가 뚜렷해지는 것이다.
 
-말로만 하면 잘 와닿지 않으므로 그림 3에서 직접 확인해 보자. 1차원에서 target이 Gaussian 두 개의 mixture이면 식 (9), (13), (16)이 모두 닫힌 식으로 계산된다.
+말로만 하면 잘 와닿지 않으므로 그림 4에서 직접 확인해 보자. 1차원에서 target이 Gaussian 두 개의 mixture이면 식 (9), (13), (16)이 모두 닫힌 식으로 계산된다.
 
 {% include fm_marginal.html %}
 
@@ -258,7 +291,7 @@ $$
 C = \mathbb{E} \big\lVert u_t(X_t \mid X_1) - u_t(X_t) \big\rVert^2 \tag{22}
 $$
 
-곧 같은 자리를 지나는 conditional velocity들이 얼마나 흩어져 있는지를 나타내는 variance이다. 이 값은 0이 아니므로 conditional flow matching loss는 아무리 학습을 잘해도 0으로 가지 않는다는 점은 알아 두는 것이 좋다. 실제로 그림 3의 예제($$w = 0.3$$)에서 sample 200만 개로 두 loss를 계산해 보면, model을 무엇으로 두든 차이가 2.19로 일정하다.
+곧 같은 자리를 지나는 conditional velocity들이 얼마나 흩어져 있는지를 나타내는 variance이다. 이 값은 0이 아니므로 conditional flow matching loss는 아무리 학습을 잘해도 0으로 가지 않는다는 점은 알아 두는 것이 좋다. 실제로 그림 4의 예제($$w = 0.3$$)에서 sample 200만 개로 두 loss를 계산해 보면, model을 무엇으로 두든 차이가 2.19로 일정하다.
 
 | model | $$\mathcal{L}_{\mathrm{FM}}$$ | $$\mathcal{L}_{\mathrm{CFM}}$$ | 차이 |
 |---|---|---|---|
@@ -305,7 +338,7 @@ $$
 
 flow matching의 학습은 사실상 이 한 줄이 전부이다. noise와 data를 하나씩 뽑아서 그 사이의 한 점을 model에 넣고, data에서 noise를 뺀 것을 맞히게 하면 된다. 참고로 원논문은 $$t = 1$$에서 conditional path가 완전히 한 점이 되지 않도록 $$\sigma_t = 1 - (1 - \sigma_{\min})\, t$$로 두었고, 그래서 target이 $$X_1 - (1 - \sigma_{\min}) X_0$$로 적혀 있다. guide는 $$\sigma_{\min} = 0$$으로 둔 식 (27)을 쓴다.
 
-이 scheduler를 conditional optimal transport, 줄여서 **CondOT**라고 부른다. 식 (10)이 $$\mathcal{N}(0, I)$$와 $$x_1$$ 근처에 모인 Gaussian 사이의 optimal transport displacement map이고, 그래서 conditional path 위의 입자는 직선을 따라 일정한 속도로 움직이기 때문이다. 다만 여기서 optimal이라는 말은 conditional path 하나하나에 대한 것이지 $$p$$에서 $$q$$로 가는 marginal path가 optimal transport라는 뜻이 아니라는 점은 무조건 짚고 넘어가야 한다. guide의 표현으로는 linear conditional flow가 kinetic energy의 bound를 최소로 하는 것이고, 그림 3에서 본 것처럼 marginal trajectory는 휘어 있다.
+이 scheduler를 conditional optimal transport, 줄여서 **CondOT**라고 부른다. 식 (10)이 $$\mathcal{N}(0, I)$$와 $$x_1$$ 근처에 모인 Gaussian 사이의 optimal transport displacement map이고, 그래서 conditional path 위의 입자는 직선을 따라 일정한 속도로 움직이기 때문이다. 다만 여기서 optimal이라는 말은 conditional path 하나하나에 대한 것이지 $$p$$에서 $$q$$로 가는 marginal path가 optimal transport라는 뜻이 아니라는 점은 무조건 짚고 넘어가야 한다. guide의 표현으로는 linear conditional flow가 kinetic energy의 bound를 최소로 하는 것이고, 그림 4에서 본 것처럼 marginal trajectory는 휘어 있다.
 
 affine flow에서의 marginal velocity도 적어 두자. 식 (14)에 넣고 $$X_0 = (X_t - \alpha_t X_1)/\sigma_t$$를 쓰면 다음과 같다.
 
@@ -361,7 +394,7 @@ scheduler에 따라 marginal path가 어떻게 달라지는지는 아래 그림�
 
 <figure class="lab shot">
   <img src="{{ '/blog/assets/images/flow-matching/pooladian-paths.jpg' | relative_url }}" alt="t = 0에서 1까지의 marginal probability path 세 줄. Diffusion은 t = 0.9에서야 checkerboard가 보이고, CondOT는 t = 0.7부터, BatchOT는 t = 0.2부터 보인다." width="1190" height="388" loading="lazy">
-  <figcaption>그림 4. Gaussian에서 checkerboard로 가는 marginal probability path. 위에서부터 diffusion path, CondOT path, 그리고 minibatch optimal transport coupling을 쓴 BatchOT이다. 출처: Pooladian et al., <i>Multisample Flow Matching: Straightening Flows with Minibatch Couplings</i> (<a href="https://arxiv.org/abs/2304.14772">arXiv:2304.14772</a>)의 Figure 2 왼쪽. 여섯 줄 가운데 세 줄을 골라 다시 배치했다. CC BY 4.0.</figcaption>
+  <figcaption>그림 5. Gaussian에서 checkerboard로 가는 marginal probability path. 위에서부터 diffusion path, CondOT path, 그리고 minibatch optimal transport coupling을 쓴 BatchOT이다. 출처: Pooladian et al., <i>Multisample Flow Matching: Straightening Flows with Minibatch Couplings</i> (<a href="https://arxiv.org/abs/2304.14772">arXiv:2304.14772</a>)의 Figure 2 왼쪽. 여섯 줄 가운데 세 줄을 골라 다시 배치했다. CC BY 4.0.</figcaption>
 </figure>
 
 ## Sampling
@@ -372,24 +405,24 @@ $$
 X_{t + h} = X_t + h\, u_t^\theta(X_t), \qquad h = \frac{1}{N} \tag{33}
 $$
 
-step마다 network를 한 번씩 불러야 하므로 $$N$$이 곧 비용이고, 이 횟수를 number of function evaluations, 줄여서 NFE라고 부른다. 그림 5에서 scheduler와 $$N$$을 바꿔 가면서 입자들이 어떻게 움직이는지 직접 확인해 보자. 여기서는 target이 Gaussian mixture라서 식 (28)이 닫힌 식으로 계산되므로, network를 학습하지 않고 정확한 marginal velocity를 그대로 썼다.
+step마다 network를 한 번씩 불러야 하므로 $$N$$이 곧 비용이고, 이 횟수를 number of function evaluations, 줄여서 NFE라고 부른다. 그림 6에서 scheduler와 $$N$$을 바꿔 가면서 입자들이 어떻게 움직이는지 직접 확인해 보자. 여기서는 target이 Gaussian mixture라서 식 (28)이 닫힌 식으로 계산되므로, network를 학습하지 않고 정확한 marginal velocity를 그대로 썼다.
 
 {% include fm_sampler.html %}
 
 먼저 $$N$$을 1로 내려 보면 재미있는 일이 일어난다. CondOT에서는 모든 입자가 한 점으로 모여 버리는데, 식 (16)에서 본 것처럼 $$u_0(x) = \mathbb{E}[X_1] - x$$이므로 step 하나로는 data의 평균에 도착하는 것이 전부이기 때문이다. $$N$$을 늘리면 입자들이 처음에는 가운데로 모였다가 나중에 각자의 mode로 갈라지는 모습이 보이는데, 이것이 marginal trajectory가 휘어 있다는 것이고 "trajectory의 길이 / 직선 거리"가 1보다 큰 이유이다.
 
-여기서 한 가지 솔직하게 적어 둘 것이 있다. conditional path가 직선인 CondOT가 적은 step에서 당연히 유리할 것이라고 기대하기 쉬운데, 적어도 정확한 marginal velocity를 쓴 이 장난감 예제에서는 그렇지 않았다. 그림 3의 1차원 예제에서 Euler의 결과와 target 사이의 Wasserstein-1 distance를 재 보면 다음과 같다.
+여기서 한 가지 솔직하게 적어 둘 것이 있다. conditional path가 직선인 CondOT가 적은 step에서 당연히 유리할 것이라고 기대하기 쉬운데, 적어도 정확한 marginal velocity를 쓴 이 장난감 예제에서는 그렇지 않았다. 그림 4의 1차원 예제에서 Euler의 결과와 target 사이의 Wasserstein-1 distance를 재 보면 다음과 같다.
 
 | Euler step $$N$$ | 1 | 2 | 4 | 8 | 16 | 32 | 64 |
 |---|---|---|---|---|---|---|---|
 | CondOT | 1.476 | 0.616 | 0.310 | 0.155 | 0.079 | 0.041 | 0.022 |
 | cosine | 0.710 | 0.318 | 0.142 | 0.069 | 0.035 | 0.019 | 0.011 |
 
-cosine은 $$\alpha_t = \sin(\pi t / 2)$$, $$\sigma_t = \cos(\pi t / 2)$$인 variance preserving scheduler이다. 모든 $$N$$에서 cosine 쪽의 오차가 절반쯤이고, 그림 5의 2차원 예제에서도 trajectory가 휜 정도가 CondOT는 1.49, cosine은 1.28로 CondOT 쪽이 더 크다. 곧 conditional path가 직선이라는 것과 marginal trajectory가 직선이라는 것은 전혀 다른 이야기이다. 원논문은 ImageNet에서 학습한 model에서 OT path가 diffusion path보다 적은 NFE로 좋은 sample을 낸다고 보고하는데, 이것은 학습한 network에 대한 실험 결과이고 위의 표처럼 정확한 velocity를 쓴 경우와는 조건이 다르다는 점을 함께 알아 두면 좋겠다. 아래 그림은 checkerboard에서 학습한 model들의 결과이다.
+cosine은 $$\alpha_t = \sin(\pi t / 2)$$, $$\sigma_t = \cos(\pi t / 2)$$인 variance preserving scheduler이다. 모든 $$N$$에서 cosine 쪽의 오차가 절반쯤이고, 그림 6의 2차원 예제에서도 trajectory가 휜 정도가 CondOT는 1.49, cosine은 1.28로 CondOT 쪽이 더 크다. 곧 conditional path가 직선이라는 것과 marginal trajectory가 직선이라는 것은 전혀 다른 이야기이다. 원논문은 ImageNet에서 학습한 model에서 OT path가 diffusion path보다 적은 NFE로 좋은 sample을 낸다고 보고하는데, 이것은 학습한 network에 대한 실험 결과이고 위의 표처럼 정확한 velocity를 쓴 경우와는 조건이 다르다는 점을 함께 알아 두면 좋겠다. 아래 그림은 checkerboard에서 학습한 model들의 결과이다.
 
 <figure class="lab shot is-narrow">
   <img src="{{ '/blog/assets/images/flow-matching/pooladian-nfe.jpg' | relative_url }}" alt="NFE가 1, 2, 4, 200일 때의 sample. Diffusion과 CondOT는 NFE가 4 이하이면 checkerboard가 되지 않지만 BatchOT는 NFE 1에서도 checkerboard 모양이 나온다." width="976" height="704" loading="lazy">
-  <figcaption>그림 6. 학습한 model에서 Euler step의 수(NFE)를 바꿔 가며 뽑은 sample. 위에서부터 diffusion path, CondOT path, BatchOT이다. 출처: Pooladian et al. (<a href="https://arxiv.org/abs/2304.14772">arXiv:2304.14772</a>)의 Figure 2 오른쪽. 여섯 줄 가운데 세 줄을 골라 다시 배치했다. CC BY 4.0.</figcaption>
+  <figcaption>그림 7. 학습한 model에서 Euler step의 수(NFE)를 바꿔 가며 뽑은 sample. 위에서부터 diffusion path, CondOT path, BatchOT이다. 출처: Pooladian et al. (<a href="https://arxiv.org/abs/2304.14772">arXiv:2304.14772</a>)의 Figure 2 오른쪽. 여섯 줄 가운데 세 줄을 골라 다시 배치했다. CC BY 4.0.</figcaption>
 </figure>
 
 ## Coupling
@@ -410,7 +443,7 @@ $$X_t = t X_1 + (1 - t) X_0$$인 경우에 세 가지를 적어 보면 다음과
 
 {% include fm_conditioning.html %}
 
-그림 7이 이 세 가지를 그린 것이다. 그런데 셋 모두 $$X_t = t X_1 + (1 - t) X_0$$라는 같은 random variable을 무엇으로 묶어서 보느냐만 다른 것이므로 marginal path와 marginal velocity는 완전히 같다. 실제로 표의 마지막 줄에 $$x = t x_1 + (1 - t) x_0$$를 넣어 보면 세 칸이 모두 같은 값이 된다. 다만 guide에 따르면 이렇게 셋이 같아지는 것은 conditional flow가 diffeomorphism일 때의 이야기이고, 그렇지 않으면 조건이 더 필요하다.
+그림 8이 이 세 가지를 그린 것이다. 그런데 셋 모두 $$X_t = t X_1 + (1 - t) X_0$$라는 같은 random variable을 무엇으로 묶어서 보느냐만 다른 것이므로 marginal path와 marginal velocity는 완전히 같다. 실제로 표의 마지막 줄에 $$x = t x_1 + (1 - t) x_0$$를 넣어 보면 세 칸이 모두 같은 값이 된다. 다만 guide에 따르면 이렇게 셋이 같아지는 것은 conditional flow가 diffeomorphism일 때의 이야기이고, 그렇지 않으면 조건이 더 필요하다.
 
 쌍으로 conditioning하면 좋은 점은 짝을 짓는 방법까지 고를 수 있게 된다는 것이다. marginal이 각각 $$p$$와 $$q$$인 joint distribution $$\pi(x_0, x_1)$$을 아무것이나 하나 고르고, 그 쌍을 직선으로 잇는다.
 
@@ -428,21 +461,21 @@ $$
 
 <figure class="lab shot">
   <img src="{{ '/blog/assets/images/flow-matching/tong-conditional-flows.png' | relative_url }}" alt="세 가지 conditional flow. Flow Matching은 넓은 Gaussian이 각 data 점으로 좁아지고, Conditional Flow Matching은 좁은 Gaussian 셋이 서로 엇갈리며 이동하고, OT Conditional Flow Matching은 엇갈리지 않고 이동한다." width="1212" height="412" loading="lazy">
-  <figcaption>그림 8. 세 가지 conditional flow. 위가 data, 아래가 source이다. 출처: Tong et al., <i>Improving and Generalizing Flow-Based Generative Models with Minibatch Optimal Transport</i>, TMLR 2024 (<a href="https://arxiv.org/abs/2302.00482">arXiv:2302.00482</a>)의 Figure 1 왼쪽. CC BY 4.0.</figcaption>
+  <figcaption>그림 9. 세 가지 conditional flow. 위가 data, 아래가 source이다. 출처: Tong et al., <i>Improving and Generalizing Flow-Based Generative Models with Minibatch Optimal Transport</i>, TMLR 2024 (<a href="https://arxiv.org/abs/2302.00482">arXiv:2302.00482</a>)의 Figure 1 왼쪽. CC BY 4.0.</figcaption>
 </figure>
 
-물론 $$p$$와 $$q$$ 사이의 optimal transport를 정확히 푸는 것은 불가능하므로, Tong et al.과 Pooladian et al.은 minibatch 안에서만 푼다. batch로 뽑은 noise들과 data들 사이에서 거리의 제곱의 합이 가장 작아지도록 짝을 다시 지은 뒤 식 (34)를 그대로 쓰는 것이다. 그 결과가 아래 그림이고, 그림 4와 그림 6의 BatchOT도 같은 방법이다.
+물론 $$p$$와 $$q$$ 사이의 optimal transport를 정확히 푸는 것은 불가능하므로, Tong et al.과 Pooladian et al.은 minibatch 안에서만 푼다. batch로 뽑은 noise들과 data들 사이에서 거리의 제곱의 합이 가장 작아지도록 짝을 다시 지은 뒤 식 (34)를 그대로 쓰는 것이다. 그 결과가 아래 그림이고, 그림 5와 그림 7의 BatchOT도 같은 방법이다.
 
 <figure class="lab shot">
   <img src="{{ '/blog/assets/images/flow-matching/tong-learned-flows.jpg' | relative_url }}" alt="moons에서 8gaussians로 가는 학습된 flow 두 개. independent coupling으로 학습한 왼쪽은 trajectory가 휘고 서로 얽혀 있고, optimal transport coupling으로 학습한 오른쪽은 가까운 mode로 거의 곧게 간다." width="1240" height="590" loading="lazy">
-  <figcaption>그림 9. moons(파란 점)에서 8gaussians(검은 점)로 가는 학습된 flow. 왼쪽은 independent coupling(I-CFM), 오른쪽은 minibatch optimal transport coupling(OT-CFM)이다. 출처: Tong et al., TMLR 2024 (<a href="https://arxiv.org/abs/2302.00482">arXiv:2302.00482</a>)의 Figure 1 오른쪽. CC BY 4.0.</figcaption>
+  <figcaption>그림 10. moons(파란 점)에서 8gaussians(검은 점)로 가는 학습된 flow. 왼쪽은 independent coupling(I-CFM), 오른쪽은 minibatch optimal transport coupling(OT-CFM)이다. 출처: Tong et al., TMLR 2024 (<a href="https://arxiv.org/abs/2302.00482">arXiv:2302.00482</a>)의 Figure 1 오른쪽. CC BY 4.0.</figcaption>
 </figure>
 
 coupling을 고르는 또 하나의 방법은 Liu et al.의 rectified flow에서 나온 **reflow**이다. 먼저 independent coupling으로 model을 하나 학습하고, 그 model로 ODE를 풀어서 얻은 쌍 $$(X_0, \psi_1^\theta(X_0))$$를 새로운 coupling으로 삼아 다시 학습한다. ODE의 trajectory는 서로 엇갈리지 않으므로 이렇게 얻은 쌍은 처음의 쌍보다 훨씬 덜 얽혀 있고, 다시 학습한 trajectory는 거의 직선이 된다.
 
 <figure class="lab shot is-narrow">
   <img src="{{ '/blog/assets/images/flow-matching/guide-reflow.png' | relative_url }}" alt="같은 출발점에서 시작한 trajectory 두 벌. Flow Matching으로 학습한 왼쪽은 휘어 있고 chord deviation이 0.198이며, reflow를 거친 오른쪽은 직선이고 chord deviation이 0.0000199이다." width="746" height="346" loading="lazy">
-  <figcaption>그림 10. 같은 출발점(×)에서의 trajectory. 왼쪽은 flow matching으로 한 번 학습한 것이고 오른쪽은 reflow를 거친 것이다. 제목의 chord deviation은 trajectory가 직선에서 벗어난 정도다. 출처: <a href="https://github.com/facebookresearch/flow_matching">facebookresearch/flow_matching</a> 저장소의 <code>docs/source/_images/rectified_flows.png</code>를 화면에서 잘랐다. © Meta Platforms, Inc., CC BY-NC 4.0.</figcaption>
+  <figcaption>그림 11. 같은 출발점(×)에서의 trajectory. 왼쪽은 flow matching으로 한 번 학습한 것이고 오른쪽은 reflow를 거친 것이다. 제목의 chord deviation은 trajectory가 직선에서 벗어난 정도다. 출처: <a href="https://github.com/facebookresearch/flow_matching">facebookresearch/flow_matching</a> 저장소의 <code>docs/source/_images/rectified_flows.png</code>를 화면에서 잘랐다. © Meta Platforms, Inc., CC BY-NC 4.0.</figcaption>
 </figure>
 
 ## 구현
@@ -588,3 +621,13 @@ for name in schedulers:
 - X. Liu, C. Gong, Q. Liu, [Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow](https://arxiv.org/abs/2209.03003), ICLR 2023
 - M. S. Albergo, E. Vanden-Eijnden, [Building Normalizing Flows with Stochastic Interpolants](https://arxiv.org/abs/2209.15571), ICLR 2023
 - P. Esser et al., [Scaling Rectified Flow Transformers for High-Resolution Image Synthesis](https://arxiv.org/abs/2403.03206), 2024
+- M. Deng, H. Li, T. Li, Y. Du, K. He, [Generative Modeling via Drifting](https://arxiv.org/abs/2602.04770), NeurIPS 2026
+- I. Goodfellow et al., [Generative Adversarial Nets](https://arxiv.org/abs/1406.2661), NeurIPS 2014
+- J. Sohl-Dickstein et al., [Deep Unsupervised Learning using Nonequilibrium Thermodynamics](https://arxiv.org/abs/1503.03585), ICML 2015
+- J. Ho, A. Jain, P. Abbeel, [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239), NeurIPS 2020
+- Y. Song, S. Ermon, [Generative Modeling by Estimating Gradients of the Data Distribution](https://arxiv.org/abs/1907.05600), NeurIPS 2019
+- Y. Song et al., [Score-Based Generative Modeling through Stochastic Differential Equations](https://arxiv.org/abs/2011.13456), ICLR 2021
+- D. J. Rezende, S. Mohamed, [Variational Inference with Normalizing Flows](https://arxiv.org/abs/1505.05770), ICML 2015
+- L. Dinh, J. Sohl-Dickstein, S. Bengio, [Density estimation using Real NVP](https://arxiv.org/abs/1605.08803), ICLR 2017
+- R. T. Q. Chen et al., [Neural Ordinary Differential Equations](https://arxiv.org/abs/1806.07366), NeurIPS 2018
+- V. De Bortoli et al., [Diffusion Schrödinger Bridge with Applications to Score-Based Generative Modeling](https://arxiv.org/abs/2106.01357), NeurIPS 2021

@@ -564,6 +564,39 @@ a.tag:hover { background: var(--ink); color: var(--bg); }
 .post-body .box .katex-display { margin: 0; padding: .5em 0; }
 .post-body .box .katex-display + .katex-display, .post-body .box p + p > .katex-display { margin-top: .4em; }
 .post-body .box-name { color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .02em; margin-bottom: .5em; }
+
+/* The one line a section turns on, taken out of the sentences around it: indented, a little larger than the text,
+   and slanted. Written as a paragraph followed by `{: .key}`. */
+.post-body .key { color: var(--ink); font-size: 1.12em; font-style: italic; font-weight: 500; letter-spacing: -.012em; line-height: 1.6; margin: 1.5em 0 1.7em; padding-left: 2em; text-wrap: balance; }
+
+/* Footnotes. A numbered mark sits in the sentence and the note opens beside
+   it when the mark is pointed at; every note is also listed under the post. */
+.post-body sup[role="doc-noteref"], .post-body sup:has(> a.footnote) { font-size: inherit; line-height: 0; vertical-align: baseline; }
+.post-body a.footnote { color: var(--accent); font-family: var(--mono); font-size: .74em; font-weight: 500; letter-spacing: 0; line-height: 0; margin: 0 1px; padding: 6px 1px; position: relative; text-decoration: none; top: -.52em; }
+.post-body a.footnote::before { content: "["; }
+.post-body a.footnote::after { content: "]"; }
+.post-body a.footnote:hover, .post-body a.footnote.is-open { background: var(--accent-soft); }
+
+.note-pop { background: var(--bg); border: 1px solid var(--ink); color: var(--text); font-size: 14.4px; left: 0; letter-spacing: -.005em; line-height: 1.7; max-width: calc(100vw - 24px); opacity: 0; padding: 12px 16px 13px; position: absolute; top: 0; transition: opacity .12s ease; visibility: hidden; width: 400px; z-index: 40; }
+.note-pop.is-open { opacity: 1; visibility: visible; }
+.note-pop::before { color: var(--accent); content: "[" attr(data-number) "]"; display: block; font-family: var(--mono); font-size: 12px; font-weight: 500; line-height: 1; margin-bottom: 7px; }
+.note-pop p { margin: 0; }
+.note-pop p + p { margin-top: .6em; }
+.note-pop a { text-decoration: underline; text-decoration-color: var(--dot); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.note-pop a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.note-pop code { font-family: var(--mono); font-size: .86em; }
+.note-pop .katex { font-size: 1.08em; }
+
+.post-body .footnotes { border-top: 1px solid var(--ink); color: var(--soft); font-size: 14.4px; line-height: 1.7; margin-top: 4.5em; padding-top: 1.5em; }
+.post-body .footnotes::before { color: var(--ink); content: "주석"; display: block; font-size: 14px; font-weight: 600; margin-bottom: 1em; }
+.post-body .footnotes ol { counter-reset: note; list-style: none; margin: 0; padding: 0; }
+.post-body .footnotes li { counter-increment: note; margin: 0; padding: 7px 0 7px 44px; position: relative; scroll-margin-top: 96px; }
+.post-body .footnotes li::before { color: var(--accent); content: "[" counter(note) "]"; font-family: var(--mono); font-size: 12px; font-weight: 500; left: 0; position: absolute; top: 10px; }
+.post-body .footnotes li:target { background: var(--accent-soft); box-shadow: -10px 0 0 var(--accent-soft), 10px 0 0 var(--accent-soft); }
+.post-body .footnotes p { margin: 0; }
+.post-body .footnotes p + p { margin-top: .5em; }
+.post-body a.reversefootnote { color: var(--muted); font-family: var(--mono); margin-left: 4px; text-decoration: none; }
+.post-body a.reversefootnote:hover { color: var(--accent); }
 .post-body hr { border: 0; border-top: 1px solid var(--line); margin: 2.6em 0; }
 .post-body img { display: block; height: auto; margin: 1.8em 0; }
 .post-body figcaption { color: var(--muted); font-size: 13.6px; margin-top: -1em; }
@@ -676,6 +709,9 @@ a.tag:hover { background: var(--ink); color: var(--bg); }
 .lab-control { align-items: center; column-gap: 16px; display: grid; grid-template-columns: 30px minmax(0, 1fr) 46px; height: 34px; }
 .lab-name { color: var(--ink); white-space: nowrap; }
 .lab-name .katex, .lab-math .katex { font-size: 1.08em; }
+.lab-presets .katex { font-size: 1.04em; }
+.lab-presets .lab-again { margin-left: auto; }
+.lab-presets .lab-again:active { color: var(--plot); }
 .lab sub { font-size: .72em; line-height: 0; }
 .lab output { color: var(--text); font-family: var(--mono); font-size: 13px; text-align: right; }
 /* The track: ink up to the handle, a hairline after it, and one small tick
